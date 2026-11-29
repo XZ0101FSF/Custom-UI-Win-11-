@@ -67,9 +67,11 @@
                 </UniformGrid>
 
                 <TextBlock Text="PRODUCTIVITY" FontSize="9" FontWeight="Bold" Foreground="#9EACC0" Margin="2,5,0,8"/>
-                <UniformGrid Columns="2" Rows="1" Margin="0,0,0,15">
+                <UniformGrid Columns="2" Rows="2" Margin="0,0,0,15">
                     <Button Content="Clipboard history" Click="ClipboardHistory_Click" Style="{StaticResource ActionTile}"/>
                     <Button Content="Widgets" Click="Widgets_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="System monitor" Click="SystemMonitor_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Preferences" Click="Preferences_Click" Style="{StaticResource ActionTile}"/>
                 </UniformGrid>
 
                 <TextBlock Text="VIRTUAL DESKTOPS" FontSize="9" FontWeight="Bold" Foreground="#9EACC0" Margin="2,5,0,8"/>
