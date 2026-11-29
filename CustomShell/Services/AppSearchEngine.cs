@@ -69,7 +69,7 @@ public static class AppSearchEngine
 
         foreach (var character in query)
         {
-            var index = candidate.IndexOf(character, lastIndex + 1, StringComparison.OrdinalIgnoreCase);
+            var index = candidate.IndexOf(character.ToString(), lastIndex + 1, StringComparison.OrdinalIgnoreCase);
             if (index < 0)
                 return NoMatch;
 
