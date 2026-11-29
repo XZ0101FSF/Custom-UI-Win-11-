@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using System.Windows.Interop;
+using System.Windows.Media;
 using CustomShell.Models;
 using CustomShell.Services;
 
@@ -20,6 +21,8 @@ public partial class MainWindow : Window
     private readonly TopBarWindow _topBar;
     private readonly DispatcherTimer _windowTimer = new();
     private readonly List<GlobalHotKeyService> _hotKeys = new();
+    private readonly DispatcherTimer _previewCloseTimer = new();
+    private WindowPreviewWindow? _windowPreview;
 
     public MainWindow()
     {
@@ -45,6 +48,9 @@ public partial class MainWindow : Window
 
         _windowTimer.Interval = TimeSpan.FromSeconds(2);
         _windowTimer.Tick += (_, _) => RefreshRunningWindows();
+
+        _previewCloseTimer.Interval = TimeSpan.FromMilliseconds(320);
+        _previewCloseTimer.Tick += (_, _) => CloseWindowPreview();
 
         // Build the shortcut catalogue away from the UI thread; it is cached for the session.
         _ = _catalog.LoadAsync();
@@ -79,6 +85,9 @@ public partial class MainWindow : Window
     private void Window_Closed(object? sender, EventArgs e)
     {
         _windowTimer.Stop();
+        _previewCloseTimer.Stop();
+        _windowPreview?.Close();
+        _windowPreview = null;
         ShellSettingsService.SettingsChanged -= SettingsChanged;
         _launcher.PinRequested -= PinAppToDock;
         foreach (var hotKey in _hotKeys)
@@ -259,7 +268,59 @@ public partial class MainWindow : Window
     private void ActivateRunningWindow(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: IntPtr handle })
+        {
+            CloseWindowPreview();
             WindowCatalogService.Activate(handle);
+        }
+    }
+
+    private void RunningWindow_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: IntPtr handle } button || handle == IntPtr.Zero)
+            return;
+
+        var window = _runningWindows.FirstOrDefault(item => item.Handle == handle);
+        if (window is null)
+            return;
+
+        _previewCloseTimer.Stop();
+
+        // PointToScreen returns physical pixels. Convert it back to the WPF
+        // desktop coordinate space before positioning the popup window.
+        var screenPoint = button.PointToScreen(new Point(button.ActualWidth / 2, 0));
+        var source = PresentationSource.FromVisual(button);
+        var buttonCenter = source?.CompositionTarget is { } target
+            ? target.TransformFromDevice.Transform(screenPoint)
+            : screenPoint;
+
+        var preview = GetWindowPreview();
+        preview.Present(handle, window.Title, buttonCenter);
+    }
+
+    private void RunningWindow_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) =>
+        ScheduleWindowPreviewClose();
+
+    private WindowPreviewWindow GetWindowPreview()
+    {
+        if (_windowPreview is not null)
+            return _windowPreview;
+
+        _windowPreview = new WindowPreviewWindow();
+        _windowPreview.PointerEntered += (_, _) => _previewCloseTimer.Stop();
+        _windowPreview.PointerLeft += (_, _) => ScheduleWindowPreviewClose();
+        return _windowPreview;
+    }
+
+    private void ScheduleWindowPreviewClose()
+    {
+        _previewCloseTimer.Stop();
+        _previewCloseTimer.Start();
+    }
+
+    private void CloseWindowPreview()
+    {
+        _previewCloseTimer.Stop();
+        _windowPreview?.HidePreview();
     }
 
     private void LaunchPinnedApp(object sender, RoutedEventArgs e)

@@ -93,7 +93,8 @@
                     <DataTemplate>
                         <Button Width="54" Height="70" Margin="3,3" Padding="2"
                                 Background="Transparent" BorderThickness="0"
-                                Tag="{Binding Handle}" ToolTip="{Binding Title}" Click="ActivateRunningWindow">
+                                Tag="{Binding Handle}" ToolTip="{Binding Title}" Click="ActivateRunningWindow"
+                                MouseEnter="RunningWindow_MouseEnter" MouseLeave="RunningWindow_MouseLeave">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="ItemSurface" Background="{TemplateBinding Background}" CornerRadius="13">
