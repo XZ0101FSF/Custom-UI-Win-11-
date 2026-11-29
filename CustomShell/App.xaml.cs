@@ -1,3 +1,4 @@
+using Application = System.Windows.Application;
 using System.Threading;
 using System.Windows;
 using CustomShell.Services;
