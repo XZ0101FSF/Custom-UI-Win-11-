@@ -123,9 +123,10 @@ public partial class MainWindow : Window
         if (ShellSettingsService.Current.ShowRunningApps)
         {
             var notificationsAvailable = _windowEvents.Start();
+            ShellDiagnostics.Write($"MainWindow: native window event hooks {(notificationsAvailable ? "registered" : "unavailable")}");
             _windowTimer.Interval = notificationsAvailable
                 ? TimeSpan.FromSeconds(30)
-                : TimeSpan.FromSeconds(4);
+                : TimeSpan.FromSeconds(6);
 
             RefreshRunningWindows();
             _windowTimer.Start();
