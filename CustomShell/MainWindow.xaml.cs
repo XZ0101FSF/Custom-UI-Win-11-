@@ -76,6 +76,7 @@ public partial class MainWindow : Window
         {
             var snapshot = _windowCatalog.GetVisibleWindows().Take(5).ToArray();
             var handles = snapshot.Select(window => window.Handle).ToHashSet();
+            _ = LoadRunningIconsAsync(snapshot);
 
             for (var index = _runningWindows.Count - 1; index >= 0; index--)
             {
@@ -109,6 +110,22 @@ public partial class MainWindow : Window
         {
             Debug.WriteLine($"Running window refresh failed: {ex.Message}");
         }
+    }
+
+    private async Task LoadRunningIconsAsync(IReadOnlyList<DesktopWindow> windows)
+    {
+        foreach (var window in windows)
+        {
+            if (window.Icon is not null || string.IsNullOrWhiteSpace(window.ExecutablePath))
+                continue;
+
+            var icon = await Task.Run(() => ShellIconService.GetIcon(window.ExecutablePath));
+            if (icon is not null)
+                window.Icon = icon;
+        }
+
+        if (IsLoaded)
+            RunningApps.Items.Refresh();
     }
 
     private void ActivateRunningWindow(object sender, RoutedEventArgs e)
