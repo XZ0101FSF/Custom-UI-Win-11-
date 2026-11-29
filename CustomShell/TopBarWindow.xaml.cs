@@ -13,6 +13,7 @@ public partial class TopBarWindow : Window
     private readonly ControlCenterWindow _controlCenter = new();
     private readonly CalendarWindow _calendar = new();
     private readonly SettingsWindow _settings = new();
+    private readonly MissionControlWindow _missionControl = new();
     private LauncherWindow? _launcher;
 
     public TopBarWindow(AppCatalogService catalog)
@@ -51,6 +52,7 @@ public partial class TopBarWindow : Window
         _controlCenter.Close();
         _calendar.Close();
         _settings.Close();
+        _missionControl.Close();
         ShellSettingsService.SettingsChanged -= SettingsChanged;
     }
 
@@ -80,6 +82,10 @@ public partial class TopBarWindow : Window
         MemoryText.Visibility = visible;
         BatteryText.Visibility = visible;
     }
+
+    public void ToggleMissionControlPanel() => _missionControl.Present();
+
+    private void OpenMissionControl_Click(object sender, RoutedEventArgs e) => ToggleMissionControlPanel();
 
     private void OpenPreferences_Click(object sender, RoutedEventArgs e) => _settings.Present();
 
