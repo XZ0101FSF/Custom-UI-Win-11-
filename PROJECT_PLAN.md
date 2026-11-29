@@ -19,7 +19,7 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Live visible-window enumeration, native icon loading, activation, minimize, and normal WM_CLOSE requests.
 - Cached Start Menu launcher with fuzzy search, keyboard selection, and Ctrl+Alt+Space.
 - Top bar with clock, date, memory load, battery status, media button, preferences, and navigation.
-- Media popup using Windows global media-session controls.
+- Top-bar media island with event-driven title/artist and playback state; quick play/pause plus full popup using the shared Windows global media-session manager.
 - Calendar and clock flyout.
 - Control Center with Windows settings entry points, exact monitor-work-area tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and Quick Settings.
 - Mission Control-style list of visible windows, plus native Task View shortcut.
