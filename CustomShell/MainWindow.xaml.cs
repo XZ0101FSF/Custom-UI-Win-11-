@@ -138,10 +138,11 @@ public partial class MainWindow : Window
     private void ApplyDockAppearance()
     {
         var settings = ShellSettingsService.Current;
-        var scale = Math.Clamp(settings.DockScale * settings.FontScale, 0.65, 1.8);
+        var scale = Math.Clamp(settings.DockScale, 0.8, 1.3);
         DockSurface.RenderTransformOrigin = new Point(0.5, 0.5);
         DockSurface.RenderTransform = new ScaleTransform(scale, scale);
         DockSurface.Opacity = settings.DockOpacity;
+        VisualScaleService.ApplyTextScale(DockSurface, settings.FontScale);
     }
 
     private void UpdateWindowPolling()
