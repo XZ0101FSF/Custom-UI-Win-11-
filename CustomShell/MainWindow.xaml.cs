@@ -66,6 +66,14 @@ public partial class MainWindow : Window
 
     private void RefreshRunningWindows()
     {
+        if (!ShellSettingsService.Current.ShowRunningApps)
+        {
+            _runningWindows.Clear();
+            RunningDivider.Visibility = Visibility.Collapsed;
+            RunningApps.Visibility = Visibility.Collapsed;
+            return;
+        }
+
         try
         {
             var snapshot = _windowCatalog.GetVisibleWindows().Take(5).ToArray();
