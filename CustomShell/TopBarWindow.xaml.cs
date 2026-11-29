@@ -10,6 +10,7 @@ public partial class TopBarWindow : Window
     private readonly DispatcherTimer _clockTimer = new();
     private readonly DispatcherTimer _systemTimer = new();
     private readonly MediaPopupWindow _mediaPopup = new();
+    private readonly ControlCenterWindow _controlCenter = new();
     private LauncherWindow? _launcher;
 
     public TopBarWindow(AppCatalogService catalog)
@@ -42,6 +43,7 @@ public partial class TopBarWindow : Window
         _clockTimer.Stop();
         _systemTimer.Stop();
         _mediaPopup.Close();
+        _controlCenter.Close();
     }
 
     private void UpdateClock()
@@ -70,5 +72,13 @@ public partial class TopBarWindow : Window
             _mediaPopup.Hide();
         else
             _mediaPopup.Present();
+    }
+
+    private void ToggleControlCenter_Click(object sender, RoutedEventArgs e)
+    {
+        if (_controlCenter.IsVisible)
+            _controlCenter.Hide();
+        else
+            _controlCenter.Present();
     }
 }
