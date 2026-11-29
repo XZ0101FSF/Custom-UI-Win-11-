@@ -17,6 +17,16 @@ public sealed class ShellSettings
     public bool AutoHideDock { get; set; }
     public bool ShowMediaIsland { get; set; } = true;
     public bool ShowClock { get; set; } = true;
+    public bool ShowDate { get; set; } = true;
+    public bool ShowCpu { get; set; } = true;
+    public bool ShowMemory { get; set; } = true;
+    public bool ShowBattery { get; set; } = true;
+    public bool ShowDockLabels { get; set; } = true;
+    public bool ShowRunningLabels { get; set; } = true;
+    public bool ShowBranding { get; set; } = true;
+    public bool ShowSearch { get; set; } = true;
+    public bool ShowNotificationsButton { get; set; } = true;
+    public bool ShowControlCenterButton { get; set; } = true;
     public double DockScale { get; set; } = 1.0;
     public double TopBarScale { get; set; } = 1.0;
     public double FontScale { get; set; } = 1.0;
