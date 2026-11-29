@@ -5,7 +5,6 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Media3D;
 using CustomShell.Models;
 using CustomShell.Services;
 
@@ -143,9 +142,55 @@ public partial class MainWindow : Window
         DockSurface.RenderTransformOrigin = new Point(0.5, 0.5);
         DockSurface.RenderTransform = new ScaleTransform(scale, scale);
         DockSurface.Opacity = settings.DockOpacity;
+        DockSurface.CornerRadius = new CornerRadius(settings.DockCornerRadius);
+        DockSurface.BorderBrush = new SolidColorBrush(ParseAccent(settings.AccentColor));
+        ApplyTaggedSize(DockSurface, "DockIcon", settings.DockIconSize);
+        ApplyTaggedSize(DockSurface, "DockIconImage", settings.DockIconSize);
+        ApplyTaggedMargin(DockSurface, settings.DockItemSpacing);
         VisualScaleService.ApplyTextScale(DockSurface, settings.FontScale);
         ApplyTaggedVisibility(DockSurface, "DockLabel", settings.ShowDockLabels);
         ApplyTaggedVisibility(DockSurface, "RunningLabel", settings.ShowRunningLabels);
+    }
+
+
+    private static Color ParseAccent(string value)
+    {
+        try { return (Color)ColorConverter.ConvertFromString(value); }
+        catch { return Color.FromRgb(156, 203, 255); }
+    }
+
+    private static void ApplyTaggedSize(DependencyObject parent, string tag, double size)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is FrameworkElement element && string.Equals(element.Tag as string, tag, StringComparison.Ordinal))
+            { element.Width = size; element.Height = size; }
+            ApplyTaggedSize(child, tag, size);
+        }
+    }
+
+    private static void ApplyTaggedMargin(DependencyObject parent, double spacing)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is Button button && button.Tag is PinnedAppInfo) button.Margin = new Thickness(spacing, 3, spacing, 3);
+            ApplyTaggedMargin(child, spacing);
+        }
+    }
+
+    private void DockItem_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!ShellSettingsService.Current.ShowDockMagnification || sender is not FrameworkElement element) return;
+        var scale = ShellSettingsService.Current.DockMagnificationScale;
+        element.RenderTransformOrigin = new Point(0.5, 0.5);
+        element.RenderTransform = new ScaleTransform(scale, scale);
+    }
+
+    private void DockItem_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (sender is FrameworkElement element) element.RenderTransform = Transform.Identity;
     }
 
     private static void ApplyTaggedVisibility(DependencyObject parent, string tag, bool visible)
