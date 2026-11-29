@@ -28,6 +28,7 @@ public partial class TopBarWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        WindowAnimationService.PopIn(this, 0.99, 220);
         var workArea = SystemParameters.WorkArea;
         Left = workArea.Left;
         Top = workArea.Top;
