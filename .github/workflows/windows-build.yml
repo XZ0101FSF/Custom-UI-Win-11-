@@ -83,10 +83,13 @@ jobs:
               throw "The first Custom Shell instance exited after the second launch attempt."
             }
 
-            # Capture a small runner-only baseline for regression tracking, not as a target-PC promise.
+            # Let startup/animation activity settle and allow the first status refresh to complete.
+            Start-Sleep -Seconds 11
+
+            # Capture a runner-only steady-state sample, not a target-PC performance promise.
             $cpuBefore = $process.CPU
             $sampleTimer = [System.Diagnostics.Stopwatch]::StartNew()
-            Start-Sleep -Seconds 5
+            Start-Sleep -Seconds 8
             $sampleTimer.Stop()
             $process.Refresh()
             if ($process.HasExited) {
@@ -100,13 +103,15 @@ jobs:
               working_set_mb = [math]::Round($process.WorkingSet64 / 1MB, 2)
               private_memory_mb = [math]::Round($process.PrivateMemorySize64 / 1MB, 2)
               average_cpu_percent_one_core = [math]::Round(100 * $cpuDelta / $elapsed, 2)
+              warmup_seconds = 11
               sample_duration_seconds = [math]::Round($elapsed, 2)
+              window_event_hooks_registered = [bool]((Get-Content $logPath -Raw -ErrorAction SilentlyContinue) -match "native window event hooks registered")
               runner_os = [System.Environment]::OSVersion.VersionString
             }
 
             $metricsPath = Join-Path $env:GITHUB_WORKSPACE "artifacts/CustomShell-win-x64/smoke-metrics.json"
             $metrics | ConvertTo-Json | Set-Content -Path $metricsPath -Encoding utf8
-            Write-Host "Startup, single-instance, and 5-second resource sample passed."
+            Write-Host "Startup, single-instance, and steady-state resource sample passed."
             $metrics | Format-List | Out-String | Write-Host
           }
           finally {
