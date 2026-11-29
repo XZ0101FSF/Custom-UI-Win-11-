@@ -42,6 +42,11 @@ jobs:
         shell: pwsh
         run: |
           $appPath = Join-Path $env:GITHUB_WORKSPACE "artifacts/CustomShell-win-x64/CustomShell.exe"
+          $logPath = Join-Path $env:LOCALAPPDATA "CustomShell/startup.log"
+          if (Test-Path $logPath) {
+            Remove-Item $logPath -Force
+          }
+
           if (-not (Test-Path $appPath)) {
             throw "Published executable was not found: $appPath"
           }
@@ -51,6 +56,14 @@ jobs:
             Start-Sleep -Seconds 8
             $process.Refresh()
             if ($process.HasExited) {
+              if (Test-Path $logPath) {
+                Write-Host "---- Custom Shell startup.log ----"
+                Get-Content $logPath | ForEach-Object { Write-Host $_ }
+                Write-Host "---- end startup.log ----"
+              }
+              else {
+                Write-Host "No startup log was created at $logPath"
+              }
               throw "Custom Shell exited during startup smoke test (exit code $($process.ExitCode))."
             }
 

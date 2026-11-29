@@ -23,16 +23,24 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        ShellDiagnostics.Write("MainWindow: constructor entered");
         InitializeComponent();
+        ShellDiagnostics.Write("MainWindow: XAML initialized");
 
+        ShellDiagnostics.Write("MainWindow: creating launcher window");
         _launcher = new LauncherWindow(_catalog);
+        ShellDiagnostics.Write("MainWindow: launcher window created");
         _launcher.PinRequested += PinAppToDock;
+        ShellDiagnostics.Write("MainWindow: creating top bar and child panels");
         _topBar = new TopBarWindow(_catalog);
+        ShellDiagnostics.Write("MainWindow: top bar and child panels created");
         _topBar.SetLauncher(_launcher);
 
         PinnedApps.ItemsSource = _pinnedApps;
         RunningApps.ItemsSource = _runningWindows;
+        ShellDiagnostics.Write("MainWindow: refreshing pinned app collection");
         RefreshPinnedApps();
+        ShellDiagnostics.Write("MainWindow: pinned apps initialized");
         ShellSettingsService.SettingsChanged += SettingsChanged;
 
         _windowTimer.Interval = TimeSpan.FromSeconds(2);
@@ -40,22 +48,32 @@ public partial class MainWindow : Window
 
         // Build the shortcut catalogue away from the UI thread; it is cached for the session.
         _ = _catalog.LoadAsync();
+        ShellDiagnostics.Write("MainWindow: constructor completed");
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        ShellDiagnostics.Write("MainWindow: Loaded event entered");
         WindowAnimationService.PopIn(this, 0.98, 220);
+        ShellDiagnostics.Write("MainWindow: entrance animation configured");
         ResizeDock();
+        ShellDiagnostics.Write("MainWindow: dock positioned");
 
+        ShellDiagnostics.Write("MainWindow: showing top bar");
         _topBar.Show();
+        ShellDiagnostics.Write("MainWindow: top bar Show returned");
         RefreshRunningWindows();
+        ShellDiagnostics.Write("MainWindow: initial running-window refresh returned");
         _windowTimer.Start();
+        ShellDiagnostics.Write("MainWindow: refresh timer started");
 
         var handle = new WindowInteropHelper(this).Handle;
+        ShellDiagnostics.Write("MainWindow: registering global shortcuts");
         RegisterHotKey(handle, 0x51A7, 0x20, OpenLauncherWindow, "launcher");
         RegisterHotKey(handle, 0x51A8, 0x4D, _topBar.ToggleMediaPanel, "media panel");
         RegisterHotKey(handle, 0x51A9, 0x43, _topBar.ToggleControlCenterPanel, "control center");
         RegisterHotKey(handle, 0x51AA, 0x57, _topBar.ToggleMissionControlPanel, "mission control");
+        ShellDiagnostics.Write("MainWindow: Loaded event completed");
     }
 
     private void Window_Closed(object? sender, EventArgs e)
@@ -181,7 +199,9 @@ public partial class MainWindow : Window
 
         try
         {
+            ShellDiagnostics.Write("MainWindow: refreshing running-window snapshot");
             var snapshot = _windowCatalog.GetVisibleWindows().Take(5).ToArray();
+            ShellDiagnostics.Write($"MainWindow: running-window snapshot returned {snapshot.Length} windows");
             var handles = snapshot.Select(window => window.Handle).ToHashSet();
             _ = LoadRunningIconsAsync(snapshot);
 

@@ -22,6 +22,7 @@ public sealed class WindowCatalogService
 
     public IReadOnlyList<DesktopWindow> GetVisibleWindows()
     {
+        ShellDiagnostics.Write("WindowCatalog: enumeration started");
         var windows = new List<DesktopWindow>();
         EnumWindowsProc callback = (handle, lParam) =>
         {
@@ -101,9 +102,11 @@ public sealed class WindowCatalogService
         try
         {
             _ = EnumWindows(callback, IntPtr.Zero);
+            ShellDiagnostics.Write($"WindowCatalog: enumeration completed with {windows.Count} windows");
         }
         catch (Exception ex)
         {
+            ShellDiagnostics.Write("WindowCatalog: enumeration threw", ex);
             Debug.WriteLine($"Windows enumeration failed: {ex.Message}");
         }
 

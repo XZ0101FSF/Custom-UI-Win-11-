@@ -18,7 +18,9 @@ public partial class TopBarWindow : Window
 
     public TopBarWindow(AppCatalogService catalog)
     {
+        ShellDiagnostics.Write("TopBar: constructor entered");
         InitializeComponent();
+        ShellDiagnostics.Write("TopBar: XAML initialized");
 
         _clockTimer.Interval = TimeSpan.FromSeconds(1);
         _clockTimer.Tick += (_, _) => UpdateClock();
@@ -31,17 +33,23 @@ public partial class TopBarWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        ShellDiagnostics.Write("TopBar: Loaded event entered");
         WindowAnimationService.PopIn(this, 0.99, 220);
+        ShellDiagnostics.Write("TopBar: entrance animation configured");
         var workArea = SystemParameters.WorkArea;
         Left = workArea.Left;
         Top = workArea.Top;
         Width = workArea.Width;
+        ShellDiagnostics.Write("TopBar: positioned on work area");
         UpdateClock();
+        ShellDiagnostics.Write("TopBar: clock updated");
         UpdateSystemStatus();
+        ShellDiagnostics.Write("TopBar: system status updated");
         _clockTimer.Start();
         _systemTimer.Start();
         ShellSettingsService.SettingsChanged += SettingsChanged;
         UpdateStatusVisibility();
+        ShellDiagnostics.Write("TopBar: Loaded event completed");
     }
 
     private void Window_Closed(object? sender, EventArgs e)
@@ -65,16 +73,21 @@ public partial class TopBarWindow : Window
 
     private void UpdateSystemStatus()
     {
+        ShellDiagnostics.Write("TopBar: system status sampling started");
         var cpu = _status.GetCpuUsagePercent();
+        ShellDiagnostics.Write("TopBar: CPU sample returned");
         CpuText.Text = cpu is int cpuLoad ? $"CPU {cpuLoad}%" : "CPU --";
 
         var battery = _status.GetBattery();
+        ShellDiagnostics.Write("TopBar: battery sample returned");
         BatteryText.Text = battery.BatteryPercent is int percent
             ? $"Power {percent}%{(battery.OnAcPower ? " · AC" : string.Empty)}"
             : battery.OnAcPower ? "AC power" : "Power --";
 
         var memory = _status.GetMemoryLoadPercent();
+        ShellDiagnostics.Write("TopBar: memory sample returned");
         MemoryText.Text = memory is int load ? $"RAM {load}%" : "RAM --";
+        ShellDiagnostics.Write("TopBar: system status sampling completed");
     }
 
     private void SettingsChanged(object? sender, EventArgs e) => UpdateStatusVisibility();
