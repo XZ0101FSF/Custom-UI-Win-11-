@@ -1,38 +1,66 @@
-# Custom UI for Windows 11
+# Custom Shell for Windows 11
 
-A native, macOS-inspired desktop shell for Windows 11, built with C# and WPF.
+A native, productivity-focused Windows desktop shell inspired by Seelen UI and selected macOS interactions. Built with C# and WPF on .NET 10; it does not embed Chromium or Electron.
 
-## Current milestone
+> **Development preview:** this is an active build, not a production taskbar replacement. The normal Windows taskbar and Explorer stay enabled.
 
-The first milestone is a lightweight, always-on-top dock prototype. It is the foundation for the later menu bar, launcher, control center, and Windows shell integration.
+## Current feature set
+
+- **Dock:** pinned shortcuts, live running-window items, native application icons, and activation of existing windows.
+- **Application launcher:** cached Start Menu shortcut catalog, fuzzy app-name search, keyboard selection, and asynchronous icon loading.
+- **Top bar:** clock, date, system memory load, battery status, launcher and preferences access.
+- **Media island:** Windows global media-session metadata and play/pause/previous/next controls for compatible players.
+- **Calendar:** clock and monthly calendar flyout.
+- **Control Center:** Windows settings entry points, window tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and quick settings.
+- **Mission Control:** overview of visible application windows with one-click activation.
+- **Preferences:** locally saved options for animations, running-app indicators, and system status.
+- **Motion:** short, event-driven entrance animations; no continuous decorative animation loop.
+
+Some actions open the corresponding native Windows experience. These controls do not bypass Windows permission prompts or attempt unsupported system-level toggles.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| Ctrl + Alt + Space | Open application launcher |
+| Ctrl + Alt + M | Toggle media panel |
+| Ctrl + Alt + C | Toggle Control Center |
+| Ctrl + Alt + W | Open Mission Control |
+
+Windows-native shortcuts exposed in Control Center include Win + A (Quick Settings), Win + N (Notifications), Win + V (Clipboard history), Win + W (Widgets), and Win + Tab (Task View).
 
 ## Requirements
 
-- Windows 11
-- .NET 10 SDK
-- Visual Studio 2022 with the .NET desktop development workload, or the .NET CLI on Windows
+- Windows 11 x64
+- .NET 10 SDK to build from source
+- .NET 10 Desktop Runtime to run a framework-dependent published build
 
 ## Build and run
 
-From the repository folder on a Windows machine:
+From the repository root in PowerShell or Command Prompt:
 
-```powershell
-dotnet restore
-dotnet build
-dotnet run
-```
+    dotnet restore CustomShell/CustomShell.csproj
+    dotnet build CustomShell/CustomShell.csproj --configuration Release
+    dotnet run --project CustomShell/CustomShell.csproj
 
-> WPF is Windows-only. GitHub Codespaces can edit the source, but a Linux Codespace cannot run or validate this Windows desktop application.
+Run the unit tests:
 
-## Safety
+    dotnet test CustomShell.Tests/CustomShell.Tests.csproj --configuration Release
 
-The prototype does not terminate Explorer or modify Windows shell settings. Keep the native Windows taskbar available until shell integration is implemented and tested. Any later taskbar-hiding option should be reversible and opt-in.
+The Windows GitHub Actions workflow also publishes a Windows x64 artifact on pushes and pull requests.
 
-## Planned components
+> WPF is Windows-only. GitHub Codespaces can edit the source, but Linux Codespaces cannot run or validate this Windows desktop application.
 
-1. Native dock and taskbar experience
-2. Menu bar and system indicators
-3. Application launcher
-4. Control center
-5. Window management and visual effects
-6. Settings, themes, and startup integration
+## Local preferences
+
+Preferences are saved under the Local Application Data folder in CustomShell/settings.json.
+
+The app does not currently auto-start with Windows and does not hide the Windows taskbar.
+
+## Safety and remaining work
+
+Explorer and the native taskbar remain available as recovery paths. Do not replace or hide the native taskbar during this development stage.
+
+Still required before a daily-use release: real DWM window thumbnails, app pin/unpin management, richer widgets and system metrics, theming/layout customization, multi-monitor and DPI handling, AppBar/taskbar integration with rollback, installer/uninstaller, and real-hardware performance and recovery testing.
+
+A successful CI build is not proof of runtime stability. Hardware-specific testing is still required on the target Windows laptop.
