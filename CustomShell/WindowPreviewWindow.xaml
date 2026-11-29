@@ -25,7 +25,8 @@
                            Foreground="#9CCBFF" Margin="8,0,0,0"
                            VerticalAlignment="Center"/>
             </DockPanel>
-            <Grid x:Name="PreviewSurface" Grid.Row="1" Background="#263344">
+            <Grid x:Name="PreviewSurface" Grid.Row="1" Background="#263344"
+                  MouseLeftButtonUp="PreviewSurface_MouseLeftButtonUp" ToolTip="Click to focus this window">
                 <TextBlock x:Name="FallbackText" Text="Live preview unavailable"
                            FontSize="10" Foreground="#AAB6C8"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
