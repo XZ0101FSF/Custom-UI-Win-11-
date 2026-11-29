@@ -6,7 +6,8 @@ A native, productivity-focused Windows desktop shell inspired by Seelen UI and s
 
 ## Current feature set
 
-- **Dock:** pinned shortcuts, live running-window items, native application icons, and activation of existing windows.
+- **Dock:** pinned shortcuts with move-left/move-right ordering, live running-window items, native application icons, and activation/minimize/close actions for open windows.
+- **Window previews:** hover a running app for a DWM live thumbnail; click the preview to focus that window.
 - **Application launcher:** cached Start Menu shortcut catalog, fuzzy app-name search, keyboard selection, and asynchronous icon loading.
 - **Top bar:** clock, date, system memory load, battery status, launcher and preferences access.
 - **Media island:** Windows global media-session metadata and play/pause/previous/next controls for compatible players.
