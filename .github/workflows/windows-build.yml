@@ -127,7 +127,7 @@ jobs:
             if (Test-Path $installDirectory) {
               throw "Uninstaller did not remove the installation directory."
             }
-            if (Test-Path $shortcut -or Test-Path $uninstallShortcut) {
+            if ((Test-Path $shortcut) -or (Test-Path $uninstallShortcut)) {
               throw "Uninstaller did not remove both Start Menu shortcuts."
             }
             if (-not (Test-Path $settingsFile -PathType Leaf)) {
