@@ -19,11 +19,8 @@
                         Background="#263344" Foreground="#EAF0F8" BorderThickness="0" FontSize="16"
                         VerticalAlignment="Top"/>
             </DockPanel>
-            <Calendar x:Name="CalendarControl" DisplayDate="{x:Static sys:DateTime.Today}"
-                      xmlns:sys="clr-namespace:System;assembly=mscorlib"
-                      Background="#1E2632" Foreground="#F1F5FB"
-                      BorderBrush="#344256" BorderThickness="1"
-                      SelectionMode="SingleDate"/>
+            <Calendar x:Name="CalendarControl" Background="#1E2632" Foreground="#F1F5FB"
+                      BorderBrush="#344256" BorderThickness="1" SelectionMode="SingleDate"/>
             <TextBlock Text="Your Windows calendar and regional date settings remain unchanged."
                        TextWrapping="Wrap" FontSize="9" Foreground="#78869A" Margin="3,12,3,0"/>
         </StackPanel>
