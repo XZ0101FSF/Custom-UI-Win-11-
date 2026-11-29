@@ -23,9 +23,21 @@ if (-not (Test-Path -LiteralPath $uninstallSource -PathType Leaf)) {
 
 $targetDirectory = [System.IO.Path]::GetFullPath($InstallDirectory)
 $sourceDirectory = [System.IO.Path]::GetFullPath($PSScriptRoot)
+$targetRoot = $targetDirectory.TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+$sourceRoot = $sourceDirectory.TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
 
-if ($targetDirectory.Equals($sourceDirectory, [StringComparison]::OrdinalIgnoreCase)) {
-    throw "InstallDirectory must be different from the extracted release folder."
+if ($targetDirectory.Equals($sourceDirectory, [StringComparison]::OrdinalIgnoreCase) -or
+    $targetRoot.StartsWith($sourceRoot, [StringComparison]::OrdinalIgnoreCase) -or
+    $sourceRoot.StartsWith($targetRoot, [StringComparison]::OrdinalIgnoreCase)) {
+    throw "InstallDirectory must be separate from the extracted release folder."
+}
+
+$installMarker = Join-Path $targetDirectory ".customshell-install"
+if (Test-Path -LiteralPath $targetDirectory -PathType Container) {
+    $existingItems = @(Get-ChildItem -LiteralPath $targetDirectory -Force)
+    if ($existingItems.Count -gt 0 -and -not (Test-Path -LiteralPath $installMarker -PathType Leaf)) {
+        throw "InstallDirectory already contains files and is not a Custom Shell installation. Choose another folder."
+    }
 }
 
 if (Get-Process -Name "CustomShell" -ErrorAction SilentlyContinue) {
@@ -41,6 +53,7 @@ try {
     Copy-Item -LiteralPath $sourceExe -Destination $tempExe -Force
     Move-Item -LiteralPath $tempExe -Destination $targetExe -Force
     Copy-Item -LiteralPath $uninstallSource -Destination (Join-Path $targetDirectory "Uninstall-CustomShell.ps1") -Force
+    Set-Content -LiteralPath $installMarker -Value "Custom Shell installation marker" -Encoding utf8
 
     New-Item -ItemType Directory -Path $StartMenuDirectory -Force | Out-Null
     $shortcutPath = Join-Path $StartMenuDirectory "Custom Shell.lnk"
