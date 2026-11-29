@@ -266,9 +266,15 @@ public partial class MainWindow : Window
         if (!ShellSettingsService.Current.AutoHideDock ||
             !IsVisible ||
             IsMouseOver ||
-            _openDockContextMenus > 0 ||
-            System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+            _openDockContextMenus > 0)
             return;
+
+        if (System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            // Keep the dock available while an OLE drag is still in progress.
+            _autoHideTimer.Start();
+            return;
+        }
 
         Hide();
         _dockReveal?.Show();
