@@ -50,6 +50,7 @@ public partial class MainWindow : Window
         RegisterHotKey(handle, 0x51A7, 0x20, OpenLauncherWindow, "launcher");
         RegisterHotKey(handle, 0x51A8, 0x4D, _topBar.ToggleMediaPanel, "media panel");
         RegisterHotKey(handle, 0x51A9, 0x43, _topBar.ToggleControlCenterPanel, "control center");
+        RegisterHotKey(handle, 0x51AA, 0x57, _topBar.ToggleMissionControlPanel, "mission control");
     }
 
     private void Window_Closed(object? sender, EventArgs e)
