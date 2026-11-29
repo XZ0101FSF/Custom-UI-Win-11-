@@ -71,6 +71,10 @@ public sealed class AppCatalogService
             {
                 // Some Start Menu entries are protected; skipping them is expected.
             }
+            catch (SecurityException)
+            {
+                // Security policy can block individual Start Menu folders.
+            }
             catch (IOException)
             {
                 // A shortcut may disappear while the catalog is being read.
