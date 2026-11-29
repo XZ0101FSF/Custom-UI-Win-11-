@@ -16,20 +16,29 @@ public partial class LauncherWindow : Window
     {
         InitializeComponent();
         _catalog = catalog;
-        RefreshResults();
     }
 
-    public void Present()
+    public async void Present()
     {
-        RefreshResults();
-        SearchBox.Clear();
         var shouldAnimate = !IsVisible;
+        try
+        {
+            await _catalog.LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Application catalog load failed: {ex.Message}");
+        }
+
+        SearchBox.Clear();
+        RefreshResults();
         Show();
         if (shouldAnimate)
             WindowAnimationService.PopIn(this);
         WindowState = WindowState.Normal;
         Activate();
         SearchBox.Focus();
+        Keyboard.Focus(SearchBox);
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
