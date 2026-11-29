@@ -23,6 +23,7 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Calendar and clock flyout.
 - Control Center with Windows settings entry points, tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and Quick Settings.
 - Mission Control-style list of visible windows, plus native Task View shortcut.
+- System Monitor with live CPU, memory, disk, network, and battery readings, plus bounded 60-second CPU/RAM history charts.
 - User preferences for animations, running-app indicators, top-bar system status, and left/center/right dock alignment.
 - Lazy creation of the launcher and panels; Start Menu discovery waits until the launcher is first opened.
 - Native WinEvent hooks for running-window changes, with a slow reconciliation scan and polling fallback.
@@ -34,7 +35,7 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Richer packaged-app discovery beyond Start Menu shortcuts and full app icon polish.
 - Custom workspace enumeration and per-app workspace rules.
 - Native notification aggregation, custom quick-setting toggles, and richer widget cards.
-- Historical CPU/network/disk graphs and battery trends (current readings are available in the System Monitor panel).
+- Longer-term CPU/network/disk history and battery trends (the System Monitor currently provides 60-second CPU/RAM sparklines).
 - Configurable themes, accent colors, density, positioning, and auto-hide behavior.
 - Multi-monitor support and DPI-aware per-monitor placement.
 - Reversible AppBar integration and safe taskbar takeover.
