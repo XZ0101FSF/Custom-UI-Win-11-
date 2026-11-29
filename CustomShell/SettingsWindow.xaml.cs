@@ -26,8 +26,9 @@ public partial class SettingsWindow : Window
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         var area = SystemParameters.WorkArea;
+        Height = Math.Min(Height, Math.Max(420, area.Height - 24));
         Left = area.Right - Width - 12;
-        Top = area.Top + 54;
+        Top = Math.Min(area.Top + 54, Math.Max(area.Top, area.Bottom - Height));
     }
 
     private void LoadValues()
