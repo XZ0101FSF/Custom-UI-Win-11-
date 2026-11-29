@@ -80,7 +80,7 @@
                                                    VerticalAlignment="Center" Visibility="Collapsed"/>
                                     </Grid>
                                 </Border>
-                                <TextBlock Text="{Binding Name}" FontSize="10" HorizontalAlignment="Center"
+                                <TextBlock Tag="DockLabel" Text="{Binding Name}" FontSize="10" HorizontalAlignment="Center"
                                            Margin="0,3,0,0" MaxWidth="64" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Button>
@@ -134,7 +134,7 @@
                                                    Visibility="Collapsed"/>
                                     </Grid>
                                 </Border>
-                                <TextBlock Text="{Binding ProcessName}" FontSize="9" Foreground="#E1E7F0"
+                                <TextBlock Tag="RunningLabel" Text="{Binding ProcessName}" FontSize="9" Foreground="#E1E7F0"
                                            HorizontalAlignment="Center" Margin="0,3,0,0" MaxWidth="50"
                                            TextTrimming="CharacterEllipsis"/>
                                 <Ellipse Width="4" Height="4" Fill="#9CCBFF" HorizontalAlignment="Center" Margin="0,2,0,0"/>
