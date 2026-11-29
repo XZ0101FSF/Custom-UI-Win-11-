@@ -58,7 +58,7 @@
                         <Button Style="{StaticResource DockButton}" Tag="{Binding}" Click="LaunchPinnedApp"
                                 ToolTip="Drag to reorder · right-click for options"
                                 AllowDrop="True"
-                                PreviewMouseEnter="DockItem_MouseEnter" PreviewMouseLeave="DockItem_MouseLeave"
+                                MouseEnter="DockItem_MouseEnter" MouseLeave="DockItem_MouseLeave"
                                 PreviewMouseLeftButtonDown="PinnedApp_MouseLeftButtonDown"
                                 PreviewMouseMove="PinnedApp_MouseMove"
                                 DragOver="PinnedApp_DragOver"
@@ -104,8 +104,7 @@
                         <Button Width="54" Height="70" Margin="3,3" Padding="2"
                                 Background="Transparent" BorderThickness="0"
                                 Tag="{Binding Handle}" ToolTip="{Binding Title}" Click="ActivateRunningWindow"
-                                MouseEnter="RunningWindow_MouseEnter" MouseLeave="RunningWindow_MouseLeave"
-                                PreviewMouseEnter="DockItem_MouseEnter" PreviewMouseLeave="DockItem_MouseLeave">
+                                MouseEnter="RunningWindow_MouseEnter" MouseLeave="RunningWindow_MouseLeave">
                             <Button.ContextMenu>
                                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
                                             Opened="DockContextMenu_Opened" Closed="DockContextMenu_Closed">
