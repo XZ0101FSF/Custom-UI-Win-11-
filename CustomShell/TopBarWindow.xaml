@@ -6,7 +6,7 @@
         AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True"
         Loaded="Window_Loaded" Closed="Window_Closed">
-    <Border CornerRadius="0,0,17,17" Background="#E8171C27"
+    <Border x:Name="TopBarSurface" CornerRadius="0,0,17,17" Background="#E8171C27"
             BorderBrush="#35FFFFFF" BorderThickness="0,0,0,1"
             Padding="18,5">
         <Grid>
@@ -44,7 +44,7 @@
                         <TextBlock Text="  Ctrl Alt Space" FontSize="9" Foreground="#78869B" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <Border Width="172" Height="32" Margin="7,0,0,0" CornerRadius="16"
+                <Border x:Name="MediaIslandSurface" Width="172" Height="32" Margin="7,0,0,0" CornerRadius="16"
                         Background="#090C12" BorderBrush="#293342" BorderThickness="1" Padding="4,2">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -101,7 +101,7 @@
                 <Button Content="⚙" Click="ToggleControlCenter_Click" Width="29" Height="28" Margin="0,0,8,0"
                         Background="#293443" Foreground="#E5EDF8" BorderThickness="0" FontSize="14"
                         ToolTip="Control Center"/>
-                <StackPanel VerticalAlignment="Center">
+                <StackPanel x:Name="ClockSurface" VerticalAlignment="Center">
                     <Button Click="ToggleCalendar_Click" Background="Transparent" BorderThickness="0" Padding="3,0"
                             ToolTip="Calendar">
                         <StackPanel>
