@@ -162,6 +162,23 @@ public partial class MainWindow : Window
         SavePinnedApps(pins);
     }
 
+    private void MovePinnedAppLeft(object sender, RoutedEventArgs e) => MovePinnedApp(sender, -1);
+
+    private void MovePinnedAppRight(object sender, RoutedEventArgs e) => MovePinnedApp(sender, 1);
+
+    private void MovePinnedApp(object sender, int offset)
+    {
+        if (sender is not MenuItem { Tag: PinnedAppInfo app })
+            return;
+
+        var pins = ShellSettingsService.Current.PinnedApps.Select(CopyPinnedApp).ToList();
+        var sourceIndex = pins.FindIndex(pin =>
+            string.Equals(pin.Target, app.Target, StringComparison.OrdinalIgnoreCase));
+
+        if (ListOrderService.Move(pins, sourceIndex, offset))
+            SavePinnedApps(pins);
+    }
+
     private static PinnedAppInfo CopyPinnedApp(PinnedAppInfo app) => new()
     {
         Name = app.Name,
@@ -271,6 +288,38 @@ public partial class MainWindow : Window
         {
             CloseWindowPreview();
             WindowCatalogService.Activate(handle);
+        }
+    }
+
+    private void ActivateRunningWindowFromMenu(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: IntPtr handle })
+        {
+            CloseWindowPreview();
+            WindowCatalogService.Activate(handle);
+        }
+    }
+
+    private void MinimizeRunningWindow(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: IntPtr handle })
+        {
+            CloseWindowPreview();
+            _ = WindowCatalogService.Minimize(handle);
+        }
+    }
+
+    private void CloseRunningWindow(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: IntPtr handle })
+            return;
+
+        CloseWindowPreview();
+        if (!WindowCatalogService.RequestClose(handle))
+        {
+            MessageBox.Show(this,
+                "That window is no longer available. The running-app list will refresh automatically.",
+                "Custom Shell", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 
