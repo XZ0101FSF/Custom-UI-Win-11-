@@ -1,0 +1,81 @@
+<Window x:Class="CustomShell.ControlCenterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="390" Height="580"
+        WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True"
+        Loaded="Window_Loaded">
+    <Border CornerRadius="24" Background="#F01B202B" BorderBrush="#48FFFFFF" BorderThickness="1" Padding="18">
+        <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="7" Opacity="0.4" Color="#000000"/></Border.Effect>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <DockPanel Margin="2,0,2,13">
+                    <TextBlock Text="CONTROL CENTER" FontSize="10" FontWeight="Bold" Foreground="#9EACC0" VerticalAlignment="Center"/>
+                    <Button Content="×" Click="Close_Click" DockPanel.Dock="Right" Width="28" Height="26"
+                            Background="#263344" Foreground="#EAF0F8" BorderThickness="0" FontSize="16"/>
+                </DockPanel>
+
+                <UniformGrid Columns="2" Rows="3" Margin="0,0,0,15">
+                    <Button Content="Wi-Fi / Network" Click="Network_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Bluetooth" Click="Bluetooth_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Sound" Click="Sound_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Display" Click="Display_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Notifications" Click="Notifications_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Power &amp; Battery" Click="Power_Click" Style="{StaticResource ActionTile}"/>
+                </UniformGrid>
+
+                <TextBlock Text="WINDOW MANAGEMENT" FontSize="9" FontWeight="Bold" Foreground="#9EACC0" Margin="2,5,0,8"/>
+                <UniformGrid Columns="2" Rows="2" Margin="0,0,0,15">
+                    <Button Content="Two columns" Click="TwoColumns_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Three columns" Click="ThreeColumns_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Snap left" Click="SnapLeft_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Snap right" Click="SnapRight_Click" Style="{StaticResource ActionTile}"/>
+                </UniformGrid>
+
+                <TextBlock Text="VIRTUAL DESKTOPS" FontSize="9" FontWeight="Bold" Foreground="#9EACC0" Margin="2,5,0,8"/>
+                <UniformGrid Columns="3" Rows="1" Margin="0,0,0,15">
+                    <Button Content="← Previous" Click="PreviousDesktop_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="＋ New" Click="NewDesktop_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Next →" Click="NextDesktop_Click" Style="{StaticResource ActionTile}"/>
+                </UniformGrid>
+
+                <Button Content="Open Windows Quick Settings  ·  Win + A" Click="QuickSettings_Click"
+                        Style="{StaticResource ActionTile}" Height="42"/>
+                <TextBlock Text="Layout actions affect visible windows on the active monitor. Desktop switching uses Windows built-in shortcuts."
+                           TextWrapping="Wrap" FontSize="9" Foreground="#728096" Margin="3,12,3,0"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+    <Window.Resources>
+        <Style x:Key="ActionTile" TargetType="Button">
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="10,10"/>
+            <Setter Property="Background" Value="#293443"/>
+            <Setter Property="Foreground" Value="#E8EDF5"/>
+            <Setter Property="BorderBrush" Value="#35FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="TileSurface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TileSurface" Property="Background" Value="#3A4A61"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="TileSurface" Property="Background" Value="#475B76"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+</Window>
