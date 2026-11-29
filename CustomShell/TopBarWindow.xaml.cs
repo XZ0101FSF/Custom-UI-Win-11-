@@ -65,6 +65,9 @@ public partial class TopBarWindow : Window
 
     private void UpdateSystemStatus()
     {
+        var cpu = _status.GetCpuUsagePercent();
+        CpuText.Text = cpu is int cpuLoad ? $"CPU {cpuLoad}%" : "CPU --";
+
         var battery = _status.GetBattery();
         BatteryText.Text = battery.BatteryPercent is int percent
             ? $"Power {percent}%{(battery.OnAcPower ? " · AC" : string.Empty)}"
@@ -79,6 +82,7 @@ public partial class TopBarWindow : Window
     private void UpdateStatusVisibility()
     {
         var visible = ShellSettingsService.Current.ShowSystemStatus ? Visibility.Visible : Visibility.Collapsed;
+        CpuText.Visibility = visible;
         MemoryText.Visibility = visible;
         BatteryText.Visibility = visible;
     }
