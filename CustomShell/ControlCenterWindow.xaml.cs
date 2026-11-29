@@ -1,3 +1,5 @@
+using MessageBox = System.Windows.MessageBox;
+using Application = System.Windows.Application;
 using System.Diagnostics;
 using System.Windows;
 using CustomShell.Services;
