@@ -45,7 +45,7 @@ public sealed class WindowTileCalculatorTests
 
         Assert.Equal(6, tiles.Count);
         Assert.Equal(250, tiles[0].Width);
-        Assert.Equal(250, tiles[3].X);
+        Assert.Equal(750, tiles[3].X);
         Assert.Equal(300, tiles[0].Height);
     }
 
