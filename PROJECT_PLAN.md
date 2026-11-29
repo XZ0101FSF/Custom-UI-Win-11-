@@ -23,7 +23,10 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Calendar and clock flyout.
 - Control Center with Windows settings entry points, tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and Quick Settings.
 - Mission Control-style list of visible windows, plus native Task View shortcut.
-- User preferences for animations, running-app indicators, and top-bar system status.
+- User preferences for animations, running-app indicators, top-bar system status, and left/center/right dock alignment.
+- Lazy creation of the launcher and panels; Start Menu discovery waits until the launcher is first opened.
+- Native WinEvent hooks for running-window changes, with a slow reconciliation scan and polling fallback.
+- Per-user installer/uninstaller scripts that preserve settings by default and do not enable auto-start.
 - Safe quit action; normal Explorer and Windows taskbar remain enabled.
 - Automated Windows CI for tests, Release build, and win-x64 publishing.
 
@@ -35,13 +38,13 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Configurable themes, accent colors, density, positioning, and auto-hide behavior.
 - Multi-monitor support and DPI-aware per-monitor placement.
 - Reversible AppBar integration and safe taskbar takeover.
-- Installer, updater, and uninstaller.
+- Updater.
 - Real-hardware performance profiling and reliability verification.
 
 ## Roadmap
 
 ### Phase 1 — Core shell
-Current dock, launcher, top bar, live previews, pin management, and window actions are implemented. Next: improve packaged-app discovery, display-change recovery, and shell lifecycle reliability.
+Current dock, launcher, top bar, live previews, pin management, window actions, saved dock alignment, and per-user install/uninstall scripts are implemented. Next: improve packaged-app discovery, display-change recovery, and shell lifecycle reliability.
 
 ### Phase 2 — Productivity
 Improve fuzzy application/action search, keyboard shortcut customization, clipboard workflows, and searchable settings/actions.
@@ -53,7 +56,7 @@ Extend the existing DWM previews and visible-window management with workspace aw
 Add compact system widgets, themes, media artwork, notification integrations, and refined motion.
 
 ### Phase 5 — Reliability and release
-Test multi-monitor/DPI, sleep/wake, lock/unlock, Explorer restart, crash recovery, and uninstall rollback. Profile on an 8 GB Windows laptop before enabling startup or taskbar takeover.
+Test multi-monitor/DPI, sleep/wake, lock/unlock, Explorer restart, crash recovery, and uninstall rollback. Profile on the target 8 GB Windows laptop before enabling startup or taskbar takeover.
 
 ## Technical direction
 Keep C# and WPF targeting net10.0-windows10.0.19041.0. Isolate Windows API calls in small services. Avoid background polling where event notifications are available; keep periodic refresh intervals low-frequency and limited to visible panels.
