@@ -73,6 +73,9 @@
 
                 <Button Content="Open Windows Quick Settings  ·  Win + A" Click="QuickSettings_Click"
                         Style="{StaticResource ActionTile}" Height="42"/>
+                <Button Content="Quit Custom Shell" Click="Exit_Click" Height="42" Margin="4,10,4,0"
+                        Background="#3A2932" Foreground="#FFD6D6" BorderBrush="#70404B" BorderThickness="1"
+                        FontSize="10"/>
                 <TextBlock Text="Layout actions affect visible windows on the active monitor. Desktop switching uses Windows built-in shortcuts."
                            TextWrapping="Wrap" FontSize="9" Foreground="#728096" Margin="3,12,3,0"/>
             </StackPanel>
