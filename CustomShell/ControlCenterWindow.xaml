@@ -57,11 +57,19 @@
                 </UniformGrid>
 
                 <TextBlock Text="WINDOW MANAGEMENT" FontSize="9" FontWeight="Bold" Foreground="#9EACC0" Margin="2,5,0,8"/>
-                <UniformGrid Columns="2" Rows="2" Margin="0,0,0,15">
+                <UniformGrid Columns="2" Rows="3" Margin="0,0,0,15">
                     <Button Content="Two columns" Click="TwoColumns_Click" Style="{StaticResource ActionTile}"/>
                     <Button Content="Three columns" Click="ThreeColumns_Click" Style="{StaticResource ActionTile}"/>
                     <Button Content="Snap left" Click="SnapLeft_Click" Style="{StaticResource ActionTile}"/>
                     <Button Content="Snap right" Click="SnapRight_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Mission Control" Click="MissionControl_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Task View" Click="TaskView_Click" Style="{StaticResource ActionTile}"/>
+                </UniformGrid>
+
+                <TextBlock Text="PRODUCTIVITY" FontSize="9" FontWeight="Bold" Foreground="#9EACC0" Margin="2,5,0,8"/>
+                <UniformGrid Columns="2" Rows="1" Margin="0,0,0,15">
+                    <Button Content="Clipboard history" Click="ClipboardHistory_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Widgets" Click="Widgets_Click" Style="{StaticResource ActionTile}"/>
                 </UniformGrid>
 
                 <TextBlock Text="VIRTUAL DESKTOPS" FontSize="9" FontWeight="Bold" Foreground="#9EACC0" Margin="2,5,0,8"/>
