@@ -248,7 +248,6 @@ public partial class MainWindow : Window
         {
             var snapshot = _windowCatalog.GetVisibleWindows().Take(5).ToArray();
             var handles = snapshot.Select(window => window.Handle).ToHashSet();
-            _ = LoadRunningIconsAsync(snapshot);
 
             for (var index = _runningWindows.Count - 1; index >= 0; index--)
             {
@@ -269,10 +268,24 @@ public partial class MainWindow : Window
                 }
 
                 if (index < 0)
+                {
                     _runningWindows.Add(window);
-                else if (_runningWindows[index] != window)
-                    _runningWindows[index] = window;
+                }
+                else
+                {
+                    var existing = _runningWindows[index];
+                    if (string.Equals(existing.ExecutablePath, window.ExecutablePath,
+                            StringComparison.OrdinalIgnoreCase))
+                        window.Icon = existing.Icon;
+
+                    if (existing != window)
+                        _runningWindows[index] = window;
+                }
             }
+
+            // Extract icons only for new or changed running-window items. Reusing
+            // the displayed model prevents repeating shell icon extraction every poll.
+            _ = LoadRunningIconsAsync(_runningWindows.ToArray());
 
             var visibility = _runningWindows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             RunningDivider.Visibility = visibility;
