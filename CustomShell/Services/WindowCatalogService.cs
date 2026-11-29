@@ -23,7 +23,7 @@ public sealed class WindowCatalogService
     public IReadOnlyList<DesktopWindow> GetVisibleWindows()
     {
         var windows = new List<DesktopWindow>();
-        EnumWindowsProc callback = (handle, _) =>
+        EnumWindowsProc callback = (handle, lParam) =>
         {
             // Exceptions must never escape a managed callback invoked by user32.
             // An exception crossing this unmanaged boundary can terminate the process.
