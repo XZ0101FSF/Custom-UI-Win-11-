@@ -63,7 +63,8 @@
                                 DragOver="PinnedApp_DragOver"
                                 Drop="PinnedApp_Drop">
                             <Button.ContextMenu>
-                                <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+                                <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}"
+                                            Opened="DockContextMenu_Opened" Closed="DockContextMenu_Closed">
                                     <MenuItem Header="Move left" Tag="{Binding}" Click="MovePinnedAppLeft"/>
                                     <MenuItem Header="Move right" Tag="{Binding}" Click="MovePinnedAppRight"/>
                                     <Separator/>
@@ -104,7 +105,8 @@
                                 Tag="{Binding Handle}" ToolTip="{Binding Title}" Click="ActivateRunningWindow"
                                 MouseEnter="RunningWindow_MouseEnter" MouseLeave="RunningWindow_MouseLeave">
                             <Button.ContextMenu>
-                                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
+                                            Opened="DockContextMenu_Opened" Closed="DockContextMenu_Closed">
                                     <MenuItem Header="Activate window" Tag="{Binding Handle}" Click="ActivateRunningWindowFromMenu"/>
                                     <MenuItem Header="Minimize window" Tag="{Binding Handle}" Click="MinimizeRunningWindow"/>
                                     <Separator/>
