@@ -47,6 +47,7 @@ jobs:
         run: |
           $package = Join-Path $env:GITHUB_WORKSPACE "artifacts/CustomShell-win-x64"
           Copy-Item "packaging/Install-CustomShell.ps1" -Destination $package
+          Copy-Item "packaging/Install-CustomShell.cmd" -Destination $package
           Copy-Item "packaging/Uninstall-CustomShell.ps1" -Destination $package
 
       - name: Test per-user install and uninstall
@@ -58,6 +59,9 @@ jobs:
           $testLocalAppData = Join-Path $env:RUNNER_TEMP "CustomShell-LocalData-Test"
           $originalLocalAppData = $env:LOCALAPPDATA
           $installer = Join-Path $package "Install-CustomShell.ps1"
+          $installLauncher = Join-Path $package "Install-CustomShell.cmd"
+          $uninstallerSource = Join-Path $package "Uninstall-CustomShell.ps1"
+          $unsafeDirectory = Join-Path $env:RUNNER_TEMP "CustomShell-Unrelated-Folder"
 
           try {
             $env:LOCALAPPDATA = $testLocalAppData
@@ -66,11 +70,44 @@ jobs:
             New-Item -ItemType Directory -Path $settingsDirectory -Force | Out-Null
             Set-Content -LiteralPath $settingsFile -Value '{"DockAlignment":"Left"}' -Encoding utf8
 
-            & $installer -InstallDirectory $installDirectory -StartMenuDirectory $startMenuDirectory
+            # Refuse to overwrite or later delete an unrelated non-empty folder.
+            New-Item -ItemType Directory -Path $unsafeDirectory -Force | Out-Null
+            $sentinel = Join-Path $unsafeDirectory "keep-me.txt"
+            Set-Content -LiteralPath $sentinel -Value "Do not delete"
+
+            $installRejected = $false
+            try {
+              & $installer -InstallDirectory $unsafeDirectory -StartMenuDirectory $startMenuDirectory
+            }
+            catch {
+              $installRejected = $true
+            }
+            if (-not $installRejected -or -not (Test-Path $sentinel)) {
+              throw "Installer did not safely reject an unrelated non-empty directory."
+            }
+
+            $uninstallRejected = $false
+            try {
+              & $uninstallerSource -InstallDirectory $unsafeDirectory -StartMenuDirectory $startMenuDirectory -Force
+            }
+            catch {
+              $uninstallRejected = $true
+            }
+            if (-not $uninstallRejected -or -not (Test-Path $sentinel)) {
+              throw "Uninstaller did not protect an unmarked directory."
+            }
+
+            # Exercise the double-click launcher and its scoped execution-policy bypass.
+            $installArguments = '/d /c ""{0}" -InstallDirectory "{1}" -StartMenuDirectory "{2}""' -f $installLauncher, $installDirectory, $startMenuDirectory
+            $installProcess = Start-Process -FilePath $env:ComSpec -ArgumentList $installArguments -PassThru -Wait -NoNewWindow
+            if ($installProcess.ExitCode -ne 0) {
+              throw "Install-CustomShell.cmd failed with exit code $($installProcess.ExitCode)."
+            }
 
             $installedExe = Join-Path $installDirectory "CustomShell.exe"
             $installedUninstaller = Join-Path $installDirectory "Uninstall-CustomShell.ps1"
             $shortcut = Join-Path $startMenuDirectory "Custom Shell.lnk"
+            $uninstallShortcut = Join-Path $startMenuDirectory "Uninstall Custom Shell.lnk"
 
             if (-not (Test-Path $installedExe -PathType Leaf)) {
               throw "Installer did not copy CustomShell.exe."
@@ -79,7 +116,10 @@ jobs:
               throw "Installer did not copy the uninstaller."
             }
             if (-not (Test-Path $shortcut -PathType Leaf)) {
-              throw "Installer did not create the Start Menu shortcut."
+              throw "Installer did not create the Start Menu app shortcut."
+            }
+            if (-not (Test-Path $uninstallShortcut -PathType Leaf)) {
+              throw "Installer did not create the Start Menu uninstall shortcut."
             }
 
             & $installedUninstaller -InstallDirectory $installDirectory -StartMenuDirectory $startMenuDirectory -Force
@@ -87,8 +127,8 @@ jobs:
             if (Test-Path $installDirectory) {
               throw "Uninstaller did not remove the installation directory."
             }
-            if (Test-Path $shortcut) {
-              throw "Uninstaller did not remove the Start Menu shortcut."
+            if (Test-Path $shortcut -or Test-Path $uninstallShortcut) {
+              throw "Uninstaller did not remove both Start Menu shortcuts."
             }
             if (-not (Test-Path $settingsFile -PathType Leaf)) {
               throw "Uninstaller removed user settings without the explicit removal option."
@@ -103,7 +143,7 @@ jobs:
               throw "The explicit user-settings removal option did not remove the settings directory."
             }
 
-            Write-Host "Per-user install/uninstall and settings-preservation smoke test passed."
+            Write-Host "Per-user install, safe uninstall, and settings-preservation smoke test passed."
           }
           finally {
             $env:LOCALAPPDATA = $originalLocalAppData
