@@ -49,8 +49,10 @@ public static class ShellSettingsService
             if (!File.Exists(path))
                 return new ShellSettings();
 
-            return JsonSerializer.Deserialize<ShellSettings>(File.ReadAllText(path), JsonOptions)
+            var settings = JsonSerializer.Deserialize<ShellSettings>(File.ReadAllText(path), JsonOptions)
                 ?? new ShellSettings();
+            settings.PinnedApps ??= PinnedAppInfo.CreateDefaults();
+            return settings;
         }
         catch
         {
