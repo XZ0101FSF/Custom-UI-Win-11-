@@ -18,6 +18,7 @@
 <CheckBox x:Name="SearchCheck" Content="Show top bar search button" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
 <CheckBox x:Name="NotificationsCheck" Content="Show notifications button" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
 <CheckBox x:Name="ControlCenterCheck" Content="Show Control Center button" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="TrayIconCheck" Content="Show system tray icon (hide / show / exit)" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
 <CheckBox x:Name="LaunchAtStartupCheck" Content="Launch Custom Shell when I sign in" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
 <CheckBox x:Name="DockMagnificationCheck" Content="Magnify dock icons on hover" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
 <CheckBox x:Name="AutoHideDockCheck" Content="Auto-hide dock until pointer reaches screen edge" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,18"/>
