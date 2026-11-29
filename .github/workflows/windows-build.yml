@@ -2,7 +2,7 @@ name: Windows build
 
 on:
   push:
-    branches: [ main, "validation/**" ]
+    branches: [ main ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -40,7 +40,7 @@ jobs:
         run: dotnet build CustomShell/CustomShell.csproj --configuration Release --no-restore
 
       - name: Publish Windows x64 build
-        run: dotnet publish CustomShell/CustomShell.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true --output artifacts/CustomShell-win-x64
+        run: dotnet publish CustomShell/CustomShell.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output artifacts/CustomShell-win-x64
 
       - name: Desktop startup smoke test
         shell: pwsh
