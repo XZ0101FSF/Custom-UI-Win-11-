@@ -55,35 +55,68 @@ jobs:
           $package = Join-Path $env:GITHUB_WORKSPACE "artifacts/CustomShell-win-x64"
           $installDirectory = Join-Path $env:RUNNER_TEMP "CustomShell-Install-Test"
           $startMenuDirectory = Join-Path $env:RUNNER_TEMP "CustomShell-StartMenu-Test"
+          $testLocalAppData = Join-Path $env:RUNNER_TEMP "CustomShell-LocalData-Test"
+          $originalLocalAppData = $env:LOCALAPPDATA
           $installer = Join-Path $package "Install-CustomShell.ps1"
-          $uninstaller = Join-Path $package "Uninstall-CustomShell.ps1"
 
-          & $installer -InstallDirectory $installDirectory -StartMenuDirectory $startMenuDirectory
+          try {
+            $env:LOCALAPPDATA = $testLocalAppData
+            $settingsDirectory = Join-Path $testLocalAppData "CustomShell"
+            $settingsFile = Join-Path $settingsDirectory "settings.json"
+            New-Item -ItemType Directory -Path $settingsDirectory -Force | Out-Null
+            Set-Content -LiteralPath $settingsFile -Value '{"DockAlignment":"Left"}' -Encoding utf8
 
-          $installedExe = Join-Path $installDirectory "CustomShell.exe"
-          $installedUninstaller = Join-Path $installDirectory "Uninstall-CustomShell.ps1"
-          $shortcut = Join-Path $startMenuDirectory "Custom Shell.lnk"
+            & $installer -InstallDirectory $installDirectory -StartMenuDirectory $startMenuDirectory
 
-          if (-not (Test-Path $installedExe -PathType Leaf)) {
-            throw "Installer did not copy CustomShell.exe."
+            $installedExe = Join-Path $installDirectory "CustomShell.exe"
+            $installedUninstaller = Join-Path $installDirectory "Uninstall-CustomShell.ps1"
+            $shortcut = Join-Path $startMenuDirectory "Custom Shell.lnk"
+
+            if (-not (Test-Path $installedExe -PathType Leaf)) {
+              throw "Installer did not copy CustomShell.exe."
+            }
+            if (-not (Test-Path $installedUninstaller -PathType Leaf)) {
+              throw "Installer did not copy the uninstaller."
+            }
+            if (-not (Test-Path $shortcut -PathType Leaf)) {
+              throw "Installer did not create the Start Menu shortcut."
+            }
+
+            & $installedUninstaller -InstallDirectory $installDirectory -StartMenuDirectory $startMenuDirectory -Force
+
+            if (Test-Path $installDirectory) {
+              throw "Uninstaller did not remove the installation directory."
+            }
+            if (Test-Path $shortcut) {
+              throw "Uninstaller did not remove the Start Menu shortcut."
+            }
+            if (-not (Test-Path $settingsFile -PathType Leaf)) {
+              throw "Uninstaller removed user settings without the explicit removal option."
+            }
+
+            # A second pass verifies the opt-in removal switch.
+            & $installer -InstallDirectory $installDirectory -StartMenuDirectory $startMenuDirectory
+            $installedUninstaller = Join-Path $installDirectory "Uninstall-CustomShell.ps1"
+            & $installedUninstaller -InstallDirectory $installDirectory -StartMenuDirectory $startMenuDirectory -Force -RemoveUserSettings
+
+            if (Test-Path $settingsDirectory) {
+              throw "The explicit user-settings removal option did not remove the settings directory."
+            }
+
+            Write-Host "Per-user install/uninstall and settings-preservation smoke test passed."
           }
-          if (-not (Test-Path $installedUninstaller -PathType Leaf)) {
-            throw "Installer did not copy the uninstaller."
+          finally {
+            $env:LOCALAPPDATA = $originalLocalAppData
+            if (Test-Path $testLocalAppData) {
+              Remove-Item -LiteralPath $testLocalAppData -Recurse -Force
+            }
+            if (Test-Path $installDirectory) {
+              Remove-Item -LiteralPath $installDirectory -Recurse -Force
+            }
+            if (Test-Path $startMenuDirectory) {
+              Remove-Item -LiteralPath $startMenuDirectory -Recurse -Force
+            }
           }
-          if (-not (Test-Path $shortcut -PathType Leaf)) {
-            throw "Installer did not create the Start Menu shortcut."
-          }
-
-          & $installedUninstaller -InstallDirectory $installDirectory -StartMenuDirectory $startMenuDirectory -Force
-
-          if (Test-Path $installDirectory) {
-            throw "Uninstaller did not remove the installation directory."
-          }
-          if (Test-Path $shortcut) {
-            throw "Uninstaller did not remove the Start Menu shortcut."
-          }
-
-          Write-Host "Per-user install and uninstall smoke test passed. User settings were not touched."
 
       - name: Desktop startup smoke test
         shell: pwsh
