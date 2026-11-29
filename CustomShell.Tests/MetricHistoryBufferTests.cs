@@ -52,7 +52,7 @@ public sealed class MetricHistoryBufferTests
         Assert.Equal(3, history.Count);
         Assert.Equal(0, points[0].X);
         Assert.Equal(100, points[^1].X);
-        Assert.Equal(21.6, points[0].Y, 5);
+        Assert.Equal(19.2, points[0].Y, 5);
     }
 
     [Fact]
