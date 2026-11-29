@@ -79,6 +79,7 @@ public partial class MainWindow : Window
         WindowAnimationService.PopIn(this, 0.98, 220);
         ShellDiagnostics.Write("MainWindow: entrance animation configured");
         ResizeDock();
+        ApplyDockAppearance();
         ShellDiagnostics.Write("MainWindow: dock positioned");
 
         ShellDiagnostics.Write("MainWindow: showing top bar");
@@ -131,6 +132,16 @@ public partial class MainWindow : Window
         RefreshPinnedApps();
         UpdateWindowPolling();
         UpdateAutoHideDock();
+        ApplyDockAppearance();
+    }
+
+    private void ApplyDockAppearance()
+    {
+        var settings = ShellSettingsService.Current;
+        var scale = Math.Clamp(settings.DockScale * settings.FontScale, 0.65, 1.8);
+        DockSurface.RenderTransformOrigin = new Point(0.5, 0.5);
+        DockSurface.RenderTransform = new ScaleTransform(scale, scale);
+        DockSurface.Opacity = settings.DockOpacity;
     }
 
     private void UpdateWindowPolling()
@@ -379,8 +390,15 @@ public partial class MainWindow : Window
             AnimationsEnabled = current.AnimationsEnabled,
             ShowRunningApps = current.ShowRunningApps,
             ShowSystemStatus = current.ShowSystemStatus,
+            ShowMediaIsland = current.ShowMediaIsland,
+            ShowClock = current.ShowClock,
             DockAlignment = current.DockAlignment,
             AutoHideDock = current.AutoHideDock,
+            DockScale = current.DockScale,
+            TopBarScale = current.TopBarScale,
+            FontScale = current.FontScale,
+            DockOpacity = current.DockOpacity,
+            TopBarOpacity = current.TopBarOpacity,
             PinnedApps = pins
         });
     }
