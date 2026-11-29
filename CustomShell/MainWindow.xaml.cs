@@ -86,6 +86,7 @@ public partial class MainWindow : Window
         ShellDiagnostics.Write("MainWindow: top bar Show returned");
         UpdateWindowPolling();
         UpdateAutoHideDock();
+        ShellDiagnostics.Write($"MainWindow: dock auto-hide {(ShellSettingsService.Current.AutoHideDock ? "enabled" : "disabled")}");
 
         var handle = new WindowInteropHelper(this).Handle;
         ShellDiagnostics.Write("MainWindow: registering global shortcuts");
