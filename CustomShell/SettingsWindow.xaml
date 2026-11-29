@@ -1,7 +1,7 @@
 <Window x:Class="CustomShell.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="440" Height="450"
+        Width="440" Height="480"
         WindowStyle="None" ResizeMode="NoResize"
         AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True" Loaded="Window_Loaded">
@@ -25,6 +25,8 @@
                 <CheckBox x:Name="RunningAppsCheck" Content="Show currently running apps in the dock"
                           Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,17"/>
                 <CheckBox x:Name="SystemStatusCheck" Content="Show CPU, RAM and battery status in the top bar"
+                          Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,17"/>
+                <CheckBox x:Name="AutoHideDockCheck" Content="Auto-hide the dock until the pointer reaches the screen edge"
                           Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,17"/>
                 <Grid Margin="0,0,0,17">
                     <Grid.ColumnDefinitions>
