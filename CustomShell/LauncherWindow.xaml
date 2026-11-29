@@ -17,7 +17,7 @@
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="QUICK LAUNCH" Foreground="#8792A5" FontSize="10" FontWeight="SemiBold" CharacterSpacing="180"/>
+            <TextBlock Text="QUICK LAUNCH" Foreground="#8792A5" FontSize="10" FontWeight="SemiBold"/>
             <Border Grid.Row="1" Margin="0,12,0,12" CornerRadius="13" Background="#252C39" BorderBrush="#354153" BorderThickness="1" Padding="14,10">
                 <DockPanel>
                     <TextBlock Text="⌕" FontSize="25" Foreground="#AEB9CA" VerticalAlignment="Center" Margin="0,0,12,0"/>
