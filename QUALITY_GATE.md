@@ -10,7 +10,7 @@ This checklist is mandatory before calling any build ready for daily use.
 - [x] CI install/uninstall smoke test passes and preserves settings by default.
 - [ ] Static checks and dependency review pass.
 
-The latest verified Windows-runner idle sample was 0% CPU over 8 seconds, 111.81 MB working set, and 46.24 MB private memory after an 11-second warm-up. This is a CI-runner baseline only, not a measurement of the target laptop.
+The latest verified Windows-runner idle sample was 0% CPU over 8 seconds, 111.11 MB working set, and 45.09 MB private memory after an 11-second warm-up. Native window-event hooks registered. This is a CI-runner baseline only, not a measurement of the target laptop.
 - [x] Self-contained package requirements and per-user installation steps are documented.
 
 ## Runtime gates on real Windows hardware
