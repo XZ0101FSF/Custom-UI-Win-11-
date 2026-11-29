@@ -24,6 +24,11 @@ if ($targetDirectory -eq $localPrograms -or
     throw "Refusing to remove a protected or root directory."
 }
 
+$installMarker = Join-Path $targetDirectory ".customshell-install"
+if (-not (Test-Path -LiteralPath $installMarker -PathType Leaf)) {
+    throw "The installation marker is missing. Refusing to remove a folder not created by the Custom Shell installer."
+}
+
 if (Get-Process -Name "CustomShell" -ErrorAction SilentlyContinue) {
     throw "Custom Shell is running. Exit it from Control Center before uninstalling."
 }
