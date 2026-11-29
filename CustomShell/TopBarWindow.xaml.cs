@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
 using CustomShell.Services;
@@ -7,16 +6,15 @@ namespace CustomShell;
 
 public partial class TopBarWindow : Window
 {
-    private readonly AppCatalogService _catalog;
     private readonly SystemStatusService _status = new();
     private readonly DispatcherTimer _clockTimer = new();
     private readonly DispatcherTimer _systemTimer = new();
+    private readonly MediaPopupWindow _mediaPopup = new();
     private LauncherWindow? _launcher;
 
     public TopBarWindow(AppCatalogService catalog)
     {
         InitializeComponent();
-        _catalog = catalog;
 
         _clockTimer.Interval = TimeSpan.FromSeconds(1);
         _clockTimer.Tick += (_, _) => UpdateClock();
@@ -43,6 +41,7 @@ public partial class TopBarWindow : Window
     {
         _clockTimer.Stop();
         _systemTimer.Stop();
+        _mediaPopup.Close();
     }
 
     private void UpdateClock()
@@ -63,9 +62,13 @@ public partial class TopBarWindow : Window
         MemoryText.Text = memory is int load ? $"RAM {load}%" : "RAM --";
     }
 
-    private void OpenLauncher_Click(object sender, RoutedEventArgs e)
+    private void OpenLauncher_Click(object sender, RoutedEventArgs e) => _launcher?.Present();
+
+    private void ToggleMedia_Click(object sender, RoutedEventArgs e)
     {
-        if (_launcher is not null)
-            _launcher.Present();
+        if (_mediaPopup.IsVisible)
+            _mediaPopup.Hide();
+        else
+            _mediaPopup.Present();
     }
 }
