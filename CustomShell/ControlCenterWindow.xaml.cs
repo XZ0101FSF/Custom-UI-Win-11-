@@ -89,4 +89,16 @@ public partial class ControlCenterWindow : Window
         Hide();
         DesktopNavigationService.OpenQuickSettings();
     }
+
+    private void Exit_Click(object sender, RoutedEventArgs e)
+    {
+        var answer = MessageBox.Show(this,
+            "Close Custom Shell? Your normal Windows taskbar and Explorer will remain available.",
+            "Exit Custom Shell",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (answer == MessageBoxResult.Yes)
+            Application.Current.Shutdown();
+    }
 }
