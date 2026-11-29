@@ -27,6 +27,13 @@ public sealed class ShellSettings
     public bool ShowSearch { get; set; } = true;
     public bool ShowNotificationsButton { get; set; } = true;
     public bool ShowControlCenterButton { get; set; } = true;
+    public bool LaunchAtStartup { get; set; }
+    public bool ShowDockMagnification { get; set; } = true;
+    public double DockIconSize { get; set; } = 36;
+    public double DockCornerRadius { get; set; } = 26;
+    public double DockMagnificationScale { get; set; } = 1.18;
+    public double DockItemSpacing { get; set; } = 5;
+    public string AccentColor { get; set; } = "#9CCBFF";
     public double DockScale { get; set; } = 1.0;
     public double TopBarScale { get; set; } = 1.0;
     public double FontScale { get; set; } = 1.0;
