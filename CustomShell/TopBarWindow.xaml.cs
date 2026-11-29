@@ -74,12 +74,24 @@ public partial class TopBarWindow : Window
 
     private async Task StartMediaMonitoringAsync()
     {
-        await _media.StartMonitoringAsync();
-        await RefreshMediaIslandAsync();
+        try
+        {
+            await _media.StartMonitoringAsync();
+            await RefreshMediaIslandAsync();
+        }
+        catch
+        {
+            MediaTrackText.Text = "Media unavailable";
+            MediaTrackText.ToolTip = "Windows media controls are unavailable";
+            MediaPlayButton.IsEnabled = false;
+        }
     }
 
     private void Media_SnapshotInvalidated(object? sender, EventArgs e)
     {
+        if (!IsLoaded || Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+            return;
+
         if (!Dispatcher.CheckAccess())
         {
             _ = Dispatcher.BeginInvoke(new Action(ScheduleMediaIslandRefresh));
