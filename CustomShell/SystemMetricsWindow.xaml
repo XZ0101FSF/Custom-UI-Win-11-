@@ -23,8 +23,17 @@
                         Background="#293443" Foreground="#EAF0F8" BorderThickness="0" FontSize="16"/>
             </DockPanel>
 
-            <UniformGrid Grid.Row="1" Columns="2" Rows="3">
-                <Border Background="#273240" CornerRadius="13" Margin="4" Padding="13">
+            <Grid Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Row="0" Grid.Column="0" Background="#273240" CornerRadius="13" Margin="4" Padding="13">
                     <StackPanel>
                         <TextBlock Text="CPU" FontSize="9" FontWeight="Bold" Foreground="#92A2B7"/>
                         <TextBlock x:Name="CpuValue" Text="Sampling..." FontSize="22" FontWeight="SemiBold" Foreground="#F2F6FC" Margin="0,5,0,0"/>
@@ -37,7 +46,7 @@
                         </Viewbox>
                     </StackPanel>
                 </Border>
-                <Border Background="#273240" CornerRadius="13" Margin="4" Padding="13">
+                <Border Grid.Row="0" Grid.Column="1" Background="#273240" CornerRadius="13" Margin="4" Padding="13">
                     <StackPanel>
                         <TextBlock Text="MEMORY" FontSize="9" FontWeight="Bold" Foreground="#92A2B7"/>
                         <TextBlock x:Name="MemoryValue" Text="--" FontSize="22" FontWeight="SemiBold" Foreground="#F2F6FC" Margin="0,5,0,0"/>
@@ -50,28 +59,28 @@
                         </Viewbox>
                     </StackPanel>
                 </Border>
-                <Border Background="#273240" CornerRadius="13" Margin="4" Padding="13">
+                <Border Grid.Row="1" Grid.Column="0" Background="#273240" CornerRadius="13" Margin="4" Padding="13">
                     <StackPanel>
                         <TextBlock Text="SYSTEM DRIVE" FontSize="9" FontWeight="Bold" Foreground="#92A2B7"/>
                         <TextBlock x:Name="DiskValue" Text="Checking..." FontSize="17" FontWeight="SemiBold" Foreground="#F2F6FC" Margin="0,7,0,0"/>
                         <TextBlock x:Name="DiskDetail" Text="Free space" FontSize="9" Foreground="#8593A6"/>
                     </StackPanel>
                 </Border>
-                <Border Background="#273240" CornerRadius="13" Margin="4" Padding="13">
+                <Border Grid.Row="1" Grid.Column="1" Background="#273240" CornerRadius="13" Margin="4" Padding="13">
                     <StackPanel>
                         <TextBlock Text="NETWORK" FontSize="9" FontWeight="Bold" Foreground="#92A2B7"/>
                         <TextBlock x:Name="NetworkValue" Text="Sampling..." FontSize="16" FontWeight="SemiBold" Foreground="#F2F6FC" Margin="0,7,0,0"/>
                         <TextBlock Text="Download / upload · KiB/s" FontSize="9" Foreground="#8593A6"/>
                     </StackPanel>
                 </Border>
-                <Border Background="#273240" CornerRadius="13" Margin="4" Padding="13" Grid.ColumnSpan="2">
+                <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Background="#273240" CornerRadius="13" Margin="4" Padding="13">
                     <StackPanel>
                         <TextBlock Text="POWER" FontSize="9" FontWeight="Bold" Foreground="#92A2B7"/>
                         <TextBlock x:Name="BatteryValue" Text="Checking..." FontSize="17" FontWeight="SemiBold" Foreground="#F2F6FC" Margin="0,7,0,0"/>
                         <TextBlock Text="Battery and AC power status" FontSize="9" Foreground="#8593A6"/>
                     </StackPanel>
                 </Border>
-            </UniformGrid>
+            </Grid>
 
             <TextBlock Grid.Row="2" Text="Metrics refresh only while this panel is open."
                        FontSize="9" Foreground="#78869A" Margin="4,12,4,0"/>
