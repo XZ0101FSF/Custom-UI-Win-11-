@@ -36,6 +36,7 @@ public partial class MainWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        WindowAnimationService.PopIn(this, 0.98, 220);
         var workArea = SystemParameters.WorkArea;
         Width = Math.Min(880, Math.Max(600, workArea.Width - 32));
         Left = workArea.Left + (workArea.Width - Width) / 2;
