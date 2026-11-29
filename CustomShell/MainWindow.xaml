@@ -58,6 +58,7 @@
                         <Button Style="{StaticResource DockButton}" Tag="{Binding}" Click="LaunchPinnedApp"
                                 ToolTip="Drag to reorder · right-click for options"
                                 AllowDrop="True"
+                                PreviewMouseEnter="DockItem_MouseEnter" PreviewMouseLeave="DockItem_MouseLeave"
                                 PreviewMouseLeftButtonDown="PinnedApp_MouseLeftButtonDown"
                                 PreviewMouseMove="PinnedApp_MouseMove"
                                 DragOver="PinnedApp_DragOver"
@@ -72,9 +73,9 @@
                                 </ContextMenu>
                             </Button.ContextMenu>
                             <StackPanel>
-                                <Border Width="36" Height="36" CornerRadius="10" Background="#344257">
+                                <Border Tag="DockIcon" Width="36" Height="36" CornerRadius="10" Background="#344257">
                                     <Grid>
-                                        <Image x:Name="PinnedIcon" Source="{Binding Icon}" Width="36" Height="36" Stretch="Uniform"/>
+                                        <Image x:Name="PinnedIcon" Tag="DockIconImage" Source="{Binding Icon}" Width="36" Height="36" Stretch="Uniform"/>
                                         <TextBlock x:Name="PinnedFallback" Text="{Binding Fallback}" FontSize="18"
                                                    Foreground="#F1F5FC" HorizontalAlignment="Center"
                                                    VerticalAlignment="Center" Visibility="Collapsed"/>
@@ -103,7 +104,8 @@
                         <Button Width="54" Height="70" Margin="3,3" Padding="2"
                                 Background="Transparent" BorderThickness="0"
                                 Tag="{Binding Handle}" ToolTip="{Binding Title}" Click="ActivateRunningWindow"
-                                MouseEnter="RunningWindow_MouseEnter" MouseLeave="RunningWindow_MouseLeave">
+                                MouseEnter="RunningWindow_MouseEnter" MouseLeave="RunningWindow_MouseLeave"
+                                PreviewMouseEnter="DockItem_MouseEnter" PreviewMouseLeave="DockItem_MouseLeave">
                             <Button.ContextMenu>
                                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
                                             Opened="DockContextMenu_Opened" Closed="DockContextMenu_Closed">
@@ -126,9 +128,9 @@
                                 </ControlTemplate>
                             </Button.Template>
                             <StackPanel VerticalAlignment="Center">
-                                <Border Width="32" Height="32" CornerRadius="9" Background="#344257">
+                                <Border Tag="DockIcon" Width="32" Height="32" CornerRadius="9" Background="#344257">
                                     <Grid>
-                                        <Image x:Name="RunningIcon" Source="{Binding Icon}" Width="32" Height="32" Stretch="Uniform"/>
+                                        <Image x:Name="RunningIcon" Tag="DockIconImage" Source="{Binding Icon}" Width="32" Height="32" Stretch="Uniform"/>
                                         <TextBlock x:Name="RunningInitial" Text="{Binding Initial}" FontSize="14" FontWeight="SemiBold"
                                                    Foreground="#F1F5FC" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                    Visibility="Collapsed"/>
