@@ -24,7 +24,7 @@
                           Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,17"/>
                 <CheckBox x:Name="RunningAppsCheck" Content="Show currently running apps in the dock"
                           Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,17"/>
-                <CheckBox x:Name="SystemStatusCheck" Content="Show RAM and battery status in the top bar"
+                <CheckBox x:Name="SystemStatusCheck" Content="Show CPU, RAM and battery status in the top bar"
                           Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,17"/>
                 <Border Background="#252E3C" CornerRadius="12" Padding="12" Margin="0,3,0,0">
                     <TextBlock Text="Settings are stored locally on this PC. The native Windows taskbar and Explorer remain available as recovery options."
