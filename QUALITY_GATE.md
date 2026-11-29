@@ -3,12 +3,13 @@
 This checklist is mandatory before calling any build ready for daily use.
 
 ## Automated gates
-- [x] Current development-branch Windows x64 Release build succeeds on a clean GitHub Actions runner.
-- [x] Current development-branch unit tests pass (16 tests).
-- [x] Publish completes and produces a downloadable artifact.
-- [x] No compiler warnings or errors in the latest verified Release build.
+- [ ] Latest branch revision passes a clean Windows x64 Release build.
+- [ ] Latest branch revision passes its unit tests (24 tests expected).
+- [ ] Self-contained publish and artifact upload complete.
+- [ ] No compiler warnings or errors in the latest Release build.
+- [ ] CI install/uninstall smoke test passes and preserves settings by default.
 - [ ] Static checks and dependency review pass.
-- [x] Package output and required .NET Desktop Runtime are documented.
+- [x] Self-contained package requirements and per-user installation steps are documented.
 
 ## Runtime gates on real Windows hardware
 - [ ] Cold start, repeated start, clean exit, and restart.
