@@ -43,10 +43,7 @@ public partial class TopBarWindow : Window
         ShellDiagnostics.Write("TopBar: positioned on work area");
         UpdateClock();
         ShellDiagnostics.Write("TopBar: clock updated");
-        UpdateSystemStatus();
-        ShellDiagnostics.Write("TopBar: system status updated");
         _clockTimer.Start();
-        _systemTimer.Start();
         ShellSettingsService.SettingsChanged += SettingsChanged;
         UpdateStatusVisibility();
         ShellDiagnostics.Write("TopBar: Loaded event completed");
@@ -89,10 +86,24 @@ public partial class TopBarWindow : Window
 
     private void UpdateStatusVisibility()
     {
-        var visible = ShellSettingsService.Current.ShowSystemStatus ? Visibility.Visible : Visibility.Collapsed;
+        var enabled = ShellSettingsService.Current.ShowSystemStatus;
+        var visible = enabled ? Visibility.Visible : Visibility.Collapsed;
         CpuText.Visibility = visible;
         MemoryText.Visibility = visible;
         BatteryText.Visibility = visible;
+
+        if (!IsLoaded)
+            return;
+
+        if (enabled)
+        {
+            UpdateSystemStatus();
+            _systemTimer.Start();
+        }
+        else
+        {
+            _systemTimer.Stop();
+        }
     }
 
     public void ToggleMissionControlPanel() => _missionControl.Present();
