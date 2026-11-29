@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using CustomShell.Models;
+using System.Windows;
 
 namespace CustomShell.Services;
 
@@ -65,14 +66,8 @@ public sealed class WindowLayoutService
         if (monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info))
             return info.WorkArea;
 
-        return new Rect(0, 0, (int)SystemParametersFallback.Width, (int)SystemParametersFallback.Height);
-    }
-
-    // Used only if the monitor API fails; keeps fallback independent from WPF references.
-    private static class SystemParametersFallback
-    {
-        public static double Width => 1280;
-        public static double Height => 720;
+        var fallback = SystemParameters.WorkArea;
+        return new Rect((int)fallback.Left, (int)fallback.Top, (int)fallback.Right, (int)fallback.Bottom);
     }
 
     [StructLayout(LayoutKind.Sequential)]
