@@ -19,14 +19,22 @@ public sealed class MediaSessionService
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
     private GlobalSystemMediaTransportControlsSession? _observedSession;
     private bool _isMonitoring;
+    private bool _monitoringRequested;
 
     public event EventHandler? SnapshotInvalidated;
 
     public async Task StartMonitoringAsync()
     {
-        var manager = await GetManagerAsync();
-        if (manager is null || _isMonitoring)
+        if (_isMonitoring || _monitoringRequested)
             return;
+
+        _monitoringRequested = true;
+        var manager = await GetManagerAsync();
+        if (!_monitoringRequested || manager is null)
+        {
+            _monitoringRequested = false;
+            return;
+        }
 
         manager.CurrentSessionChanged += Manager_CurrentSessionChanged;
         manager.SessionsChanged += Manager_SessionsChanged;
@@ -38,6 +46,7 @@ public sealed class MediaSessionService
 
     public void StopMonitoring()
     {
+        _monitoringRequested = false;
         if (!_isMonitoring)
             return;
 
