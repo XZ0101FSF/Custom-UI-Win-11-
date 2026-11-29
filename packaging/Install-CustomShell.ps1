@@ -12,7 +12,6 @@ if ([string]::IsNullOrWhiteSpace($InstallDirectory)) {
 
 $sourceExe = Join-Path $PSScriptRoot "CustomShell.exe"
 $uninstallSource = Join-Path $PSScriptRoot "Uninstall-CustomShell.ps1"
-$uninstallLauncherSource = Join-Path $PSScriptRoot "Uninstall-CustomShell.cmd"
 
 if (-not (Test-Path -LiteralPath $sourceExe -PathType Leaf)) {
     throw "CustomShell.exe was not found beside this installer. Extract the complete release ZIP first."
@@ -20,9 +19,6 @@ if (-not (Test-Path -LiteralPath $sourceExe -PathType Leaf)) {
 
 if (-not (Test-Path -LiteralPath $uninstallSource -PathType Leaf)) {
     throw "Uninstall-CustomShell.ps1 was not found beside this installer."
-}
-if (-not (Test-Path -LiteralPath $uninstallLauncherSource -PathType Leaf)) {
-    throw "Uninstall-CustomShell.cmd was not found beside this installer."
 }
 
 $targetDirectory = [System.IO.Path]::GetFullPath($InstallDirectory)
@@ -57,7 +53,6 @@ try {
     Copy-Item -LiteralPath $sourceExe -Destination $tempExe -Force
     Move-Item -LiteralPath $tempExe -Destination $targetExe -Force
     Copy-Item -LiteralPath $uninstallSource -Destination (Join-Path $targetDirectory "Uninstall-CustomShell.ps1") -Force
-    Copy-Item -LiteralPath $uninstallLauncherSource -Destination (Join-Path $targetDirectory "Uninstall-CustomShell.cmd") -Force
     Set-Content -LiteralPath $installMarker -Value "Custom Shell installation marker" -Encoding utf8
 
     New-Item -ItemType Directory -Path $StartMenuDirectory -Force | Out-Null
@@ -71,10 +66,26 @@ try {
         $shortcut.Description = "Custom Shell for Windows"
         $shortcut.IconLocation = "$targetExe,0"
         $shortcut.Save()
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shortcut)
+        $shortcut = $null
+
+        $uninstallShortcutPath = Join-Path $StartMenuDirectory "Uninstall Custom Shell.lnk"
+        $uninstallShortcut = $shell.CreateShortcut($uninstallShortcutPath)
+        $uninstallShortcut.TargetPath = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
+        $uninstallScriptPath = Join-Path $targetDirectory "Uninstall-CustomShell.ps1"
+        $uninstallShortcut.Arguments = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + $uninstallScriptPath + '"'
+        $uninstallShortcut.WorkingDirectory = $targetDirectory
+        $uninstallShortcut.Description = "Uninstall Custom Shell"
+        $uninstallShortcut.Save()
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($uninstallShortcut)
+        $uninstallShortcut = $null
     }
     finally {
         if ($null -ne $shortcut) {
             [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shortcut)
+        }
+        if ($null -ne $uninstallShortcut) {
+            [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($uninstallShortcut)
         }
         if ($null -ne $shell) {
             [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell)
