@@ -17,21 +17,15 @@ public sealed class WindowLayoutService
         if (windows.Count == 0)
             return;
 
-        columns = Math.Clamp(columns, 1, Math.Min(4, windows.Count));
         var area = GetWorkArea(windows[0].Handle);
-        var rows = (int)Math.Ceiling(windows.Count / (double)columns);
-        var cellWidth = Math.Max(320, (area.Right - area.Left) / columns);
-        var cellHeight = Math.Max(240, (area.Bottom - area.Top) / rows);
+        var tiles = WindowTileCalculator.Calculate(
+            area.Left, area.Top, area.Right - area.Left, area.Bottom - area.Top,
+            windows.Count, columns);
 
         for (var index = 0; index < windows.Count; index++)
         {
-            var column = index % columns;
-            var row = index / columns;
-            var remainingWidth = area.Right - (area.Left + column * cellWidth);
-            var remainingHeight = area.Bottom - (area.Top + row * cellHeight);
-            var width = column == columns - 1 ? remainingWidth : cellWidth;
-            var height = row == rows - 1 ? remainingHeight : cellHeight;
-            Place(windows[index].Handle, area.Left + column * cellWidth, area.Top + row * cellHeight, width, height);
+            var tile = tiles[index];
+            Place(windows[index].Handle, tile.X, tile.Y, tile.Width, tile.Height);
         }
     }
 
@@ -55,7 +49,7 @@ public sealed class WindowLayoutService
             return;
 
         _ = ShowWindow(handle, SwRestore);
-        _ = SetWindowPos(handle, IntPtr.Zero, x, y, Math.Max(240, width), Math.Max(180, height),
+        _ = SetWindowPos(handle, IntPtr.Zero, x, y, Math.Max(1, width), Math.Max(1, height),
             SwpNoZOrder | SwpNoActivate);
     }
 
