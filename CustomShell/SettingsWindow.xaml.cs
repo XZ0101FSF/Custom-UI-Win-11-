@@ -105,6 +105,7 @@ public partial class SettingsWindow : Window
 
         try
         {
+            StartupRegistrationService.SetEnabled(settings.LaunchAtStartup);
             ShellSettingsService.Save(settings);
             Hide();
         }
