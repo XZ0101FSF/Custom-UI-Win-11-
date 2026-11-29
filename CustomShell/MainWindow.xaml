@@ -58,8 +58,8 @@
                         <Button Style="{StaticResource DockButton}" Tag="{Binding}" Click="LaunchPinnedApp"
                                 ToolTip="{Binding Name}">
                             <Button.ContextMenu>
-                                <ContextMenu>
-                                    <MenuItem Header="Unpin from dock" Click="UnpinPinnedApp"/>
+                                <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+                                    <MenuItem Header="Unpin from dock" Tag="{Binding}" Click="UnpinPinnedApp"/>
                                 </ContextMenu>
                             </Button.ContextMenu>
                             <StackPanel>
