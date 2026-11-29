@@ -13,7 +13,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="220"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="350"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="◈" FontSize="17" Foreground="#9CCBFF" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -59,7 +59,10 @@
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <TextBlock x:Name="MemoryText" Text="RAM --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <TextBlock x:Name="BatteryText" Text="Power --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock x:Name="BatteryText" Text="Power --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <Button Content="☷" Click="ToggleControlCenter_Click" Width="29" Height="28" Margin="0,0,12,0"
+                        Background="#293443" Foreground="#E5EDF8" BorderThickness="0" FontSize="14"
+                        ToolTip="Control Center"/>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="ClockText" Text="--:--" FontSize="11" FontWeight="SemiBold"
                                Foreground="#F5F7FB" HorizontalAlignment="Right"/>
