@@ -52,9 +52,16 @@ public sealed class AppCatalogService
 
             try
             {
-                foreach (var shortcut in Directory.EnumerateFiles(programs, "*.lnk", SearchOption.AllDirectories))
+                foreach (var shortcut in Directory.EnumerateFiles(programs, "*", SearchOption.AllDirectories))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+
+                    var extension = Path.GetExtension(shortcut);
+                    if (!extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase) &&
+                        !extension.Equals(".url", StringComparison.OrdinalIgnoreCase) &&
+                        !extension.Equals(".appref-ms", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
                     var name = Path.GetFileNameWithoutExtension(shortcut);
                     if (string.IsNullOrWhiteSpace(name))
                         continue;
