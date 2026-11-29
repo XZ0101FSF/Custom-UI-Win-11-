@@ -14,6 +14,9 @@ public sealed class WindowCatalogService
     private const int SwMinimize = 6;
     private const uint WmClose = 0x0010;
     private static readonly uint CurrentProcessId = (uint)Environment.ProcessId;
+    private readonly Dictionary<uint, ProcessMetadata> _processCache = new();
+
+    private sealed record ProcessMetadata(string Name, string ExecutablePath);
     private static readonly HashSet<string> ShellWindowClasses = new(StringComparer.OrdinalIgnoreCase)
     {
         "Progman",
@@ -25,6 +28,7 @@ public sealed class WindowCatalogService
     public IReadOnlyList<DesktopWindow> GetVisibleWindows()
     {
         var windows = new List<DesktopWindow>();
+        var observedProcessIds = new HashSet<uint>();
         EnumWindowsProc callback = (handle, lParam) =>
         {
             // Exceptions must never escape a managed callback invoked by user32.
@@ -53,43 +57,53 @@ public sealed class WindowCatalogService
                 if (processId == 0 || processId == CurrentProcessId)
                     return true;
 
-                try
+                observedProcessIds.Add(processId);
+                if (!_processCache.TryGetValue(processId, out var metadata))
                 {
-                    using var process = Process.GetProcessById((int)processId);
-                    var processName = process.ProcessName;
-                    var executablePath = string.Empty;
-
                     try
                     {
-                        executablePath = process.MainModule?.FileName ?? string.Empty;
+                        using var process = Process.GetProcessById((int)processId);
+                        var processName = process.ProcessName;
+                        var executablePath = string.Empty;
+
+                        try
+                        {
+                            executablePath = process.MainModule?.FileName ?? string.Empty;
+                        }
+                        catch (Win32Exception)
+                        {
+                            // Protected/system processes may not expose their executable path.
+                        }
+                        catch (InvalidOperationException)
+                        {
+                            // The process may exit while its window is being enumerated.
+                        }
+                        catch (NotSupportedException)
+                        {
+                            // Some process implementations do not expose a main module.
+                        }
+
+                        metadata = new ProcessMetadata(processName, executablePath);
+                        _processCache[processId] = metadata;
                     }
-                    catch (Win32Exception)
+                    catch (ArgumentException)
                     {
-                        // Protected/system processes may not expose their executable path.
+                        // The process may exit between window enumeration and process lookup.
+                        return true;
                     }
                     catch (InvalidOperationException)
                     {
-                        // The process may exit while its window is being enumerated.
+                        // The process may be terminating.
+                        return true;
                     }
-                    catch (NotSupportedException)
+                    catch (Win32Exception)
                     {
-                        // Some process implementations do not expose a main module.
+                        // Access to a protected/system process may be denied.
+                        return true;
                     }
+                }
 
-                    windows.Add(new DesktopWindow(handle, title, processName, executablePath));
-                }
-                catch (ArgumentException)
-                {
-                    // The process may exit between window enumeration and process lookup.
-                }
-                catch (InvalidOperationException)
-                {
-                    // The process may be terminating.
-                }
-                catch (Win32Exception)
-                {
-                    // Access to a protected/system process may be denied.
-                }
+                windows.Add(new DesktopWindow(handle, title, metadata.Name, metadata.ExecutablePath));
 
                 return true;
             }
@@ -109,6 +123,11 @@ public sealed class WindowCatalogService
             ShellDiagnostics.Write("WindowCatalog: enumeration threw", ex);
             Debug.WriteLine($"Windows enumeration failed: {ex.Message}");
         }
+
+        // Forget processes that disappeared from the visible-window snapshot. This
+        // bounds cache growth and ensures a reused PID is resolved again on next sighting.
+        foreach (var processId in _processCache.Keys.Where(pid => !observedProcessIds.Contains(pid)).ToArray())
+            _processCache.Remove(processId);
 
         // EnumWindows returns top-level windows in z-order; retain that order so
         // snap actions target the foremost eligible application window first.
