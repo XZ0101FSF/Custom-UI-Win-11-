@@ -42,8 +42,11 @@ if (-not $Force) {
 }
 
 $shortcutPath = Join-Path $StartMenuDirectory "Custom Shell.lnk"
-if (Test-Path -LiteralPath $shortcutPath) {
-    Remove-Item -LiteralPath $shortcutPath -Force
+$uninstallShortcutPath = Join-Path $StartMenuDirectory "Uninstall Custom Shell.lnk"
+foreach ($path in @($shortcutPath, $uninstallShortcutPath)) {
+    if (Test-Path -LiteralPath $path) {
+        Remove-Item -LiteralPath $path -Force
+    }
 }
 
 if (Test-Path -LiteralPath $StartMenuDirectory -PathType Container) {
