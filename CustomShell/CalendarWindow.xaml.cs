@@ -32,7 +32,19 @@ public partial class CalendarWindow : Window
         Left = workArea.Right - Width - 12;
         Top = workArea.Top + 54;
         UpdateClock();
-        _clock.Start();
+    }
+
+    private void Window_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (IsVisible)
+        {
+            UpdateClock();
+            _clock.Start();
+        }
+        else
+        {
+            _clock.Stop();
+        }
     }
 
     private void UpdateClock()
