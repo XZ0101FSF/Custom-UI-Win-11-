@@ -11,6 +11,8 @@ public sealed class WindowCatalogService
 {
     private const uint GwOwner = 4;
     private const int SwRestore = 9;
+    private const int SwMinimize = 6;
+    private const uint WmClose = 0x0010;
     private static readonly uint CurrentProcessId = (uint)Environment.ProcessId;
     private static readonly HashSet<string> ShellWindowClasses = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -126,6 +128,24 @@ public sealed class WindowCatalogService
         _ = SetForegroundWindow(handle);
     }
 
+    public static bool Minimize(IntPtr handle)
+    {
+        if (handle == IntPtr.Zero || !IsWindow(handle))
+            return false;
+
+        _ = ShowWindow(handle, SwMinimize);
+        return true;
+    }
+
+    /// <summary>Posts a normal WM_CLOSE request so the target app can prompt to save.</summary>
+    public static bool RequestClose(IntPtr handle)
+    {
+        if (handle == IntPtr.Zero || !IsWindow(handle))
+            return false;
+
+        return PostMessage(handle, WmClose, IntPtr.Zero, IntPtr.Zero);
+    }
+
     private delegate bool EnumWindowsProc(IntPtr handle, IntPtr lParam);
 
     [DllImport("user32.dll")]
@@ -166,4 +186,8 @@ public sealed class WindowCatalogService
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetForegroundWindow(IntPtr handle);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool PostMessage(IntPtr handle, uint message, IntPtr wParam, IntPtr lParam);
 }
