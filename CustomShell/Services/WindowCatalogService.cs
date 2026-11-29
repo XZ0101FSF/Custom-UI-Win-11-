@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using CustomShell.Models;
@@ -46,6 +47,10 @@ public sealed class WindowCatalogService
                 return true;
             }
             catch (InvalidOperationException)
+            {
+                return true;
+            }
+            catch (Win32Exception)
             {
                 return true;
             }
