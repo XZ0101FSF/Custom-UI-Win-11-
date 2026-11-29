@@ -54,10 +54,9 @@ public sealed class WindowCatalogService
             return true;
         }, IntPtr.Zero);
 
-        return windows
-            .OrderBy(window => window.ProcessName, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(window => window.Title, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
+        // EnumWindows returns top-level windows in z-order; retain that order so
+        // snap actions target the foremost non-shell app window first.
+        return windows;
     }
 
     public static void Activate(IntPtr handle)
