@@ -11,7 +11,8 @@ public static class StartupRegistrationService
     public static void SetEnabled(bool enabled)
     {
         using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true)
-            ?? Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true);
+            ?? Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true)
+            ?? throw new InvalidOperationException("The current-user startup registry key could not be opened.");
 
         if (!enabled)
         {
