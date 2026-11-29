@@ -162,7 +162,11 @@ jobs:
         shell: pwsh
         run: |
           $appPath = Join-Path $env:GITHUB_WORKSPACE "artifacts/CustomShell-win-x64/CustomShell.exe"
-          $logPath = Join-Path $env:LOCALAPPDATA "CustomShell/startup.log"
+          $settingsDirectory = Join-Path $env:LOCALAPPDATA "CustomShell"
+          $settingsPath = Join-Path $settingsDirectory "settings.json"
+          $logPath = Join-Path $settingsDirectory "startup.log"
+          New-Item -ItemType Directory -Path $settingsDirectory -Force | Out-Null
+          Set-Content -LiteralPath $settingsPath -Value '{"AutoHideDock":true}' -Encoding utf8
           if (Test-Path $logPath) {
             Remove-Item $logPath -Force
           }
@@ -186,6 +190,12 @@ jobs:
               }
               throw "Custom Shell exited during startup smoke test (exit code $($process.ExitCode))."
             }
+
+            $startupLog = Get-Content -LiteralPath $logPath -Raw -ErrorAction SilentlyContinue
+            if ($startupLog -notmatch "MainWindow: dock auto-hide enabled") {
+              throw "Custom Shell did not initialize its dock in auto-hide mode."
+            }
+            Write-Host "Auto-hide mode initialized successfully."
 
             # Confirm the named mutex prevents a second shell from staying alive.
             $second = Start-Process -FilePath $appPath -WorkingDirectory (Split-Path $appPath) -PassThru
@@ -222,6 +232,7 @@ jobs:
               warmup_seconds = 11
               sample_duration_seconds = [math]::Round($elapsed, 2)
               window_event_hooks_registered = [bool]((Get-Content $logPath -Raw -ErrorAction SilentlyContinue) -match "native window event hooks registered")
+              auto_hide_mode_initialized = [bool]((Get-Content $logPath -Raw -ErrorAction SilentlyContinue) -match "MainWindow: dock auto-hide enabled")
               runner_os = [System.Environment]::OSVersion.VersionString
             }
 
