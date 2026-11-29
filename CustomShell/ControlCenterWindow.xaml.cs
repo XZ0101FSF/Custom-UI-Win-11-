@@ -9,6 +9,8 @@ public partial class ControlCenterWindow : Window
     private readonly WindowCatalogService _windows = new();
     private readonly WindowLayoutService _layouts = new();
     private readonly MissionControlWindow _missionControl = new();
+    private readonly SystemMetricsWindow _systemMetrics = new();
+    private readonly SettingsWindow _settings = new();
 
     public ControlCenterWindow()
     {
@@ -84,6 +86,18 @@ public partial class ControlCenterWindow : Window
         DesktopNavigationService.OpenWidgets();
     }
 
+    private void SystemMonitor_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        _systemMetrics.Present();
+    }
+
+    private void Preferences_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        _settings.Present();
+    }
+
     private void ApplyLayout(int columns)
     {
         var windows = _windows.GetVisibleWindows().Take(6).ToArray();
@@ -118,6 +132,8 @@ public partial class ControlCenterWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _missionControl.Close();
+        _systemMetrics.Close();
+        _settings.Close();
         base.OnClosed(e);
     }
 
