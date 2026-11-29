@@ -1,0 +1,89 @@
+using System.Diagnostics;
+using System.Windows;
+using CustomShell.Services;
+
+namespace CustomShell;
+
+public partial class ControlCenterWindow : Window
+{
+    private readonly WindowCatalogService _windows = new();
+    private readonly WindowLayoutService _layouts = new();
+
+    public ControlCenterWindow()
+    {
+        InitializeComponent();
+    }
+
+    public void Present()
+    {
+        if (!IsVisible)
+            Show();
+        Activate();
+    }
+
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        var workArea = SystemParameters.WorkArea;
+        Left = workArea.Right - Width - 12;
+        Top = workArea.Top + 54;
+    }
+
+    private void Close_Click(object sender, RoutedEventArgs e) => Hide();
+
+    private void OpenSettings(string uri)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
+            Hide();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Windows Settings couldn't open.\n\n{ex.Message}",
+                "Custom Shell", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void Network_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:network-wifi");
+    private void Bluetooth_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:bluetooth");
+    private void Sound_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:sound");
+    private void Display_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:display");
+    private void Notifications_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:notifications");
+    private void Power_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:powersleep");
+
+    private void TwoColumns_Click(object sender, RoutedEventArgs e) => ApplyLayout(2);
+    private void ThreeColumns_Click(object sender, RoutedEventArgs e) => ApplyLayout(3);
+    private void SnapLeft_Click(object sender, RoutedEventArgs e) => _layouts.SnapFirstLeft(_windows.GetVisibleWindows());
+    private void SnapRight_Click(object sender, RoutedEventArgs e) => _layouts.SnapFirstRight(_windows.GetVisibleWindows());
+
+    private void ApplyLayout(int columns)
+    {
+        var windows = _windows.GetVisibleWindows().Take(6).ToArray();
+        _layouts.TileColumns(windows, columns);
+        Hide();
+    }
+
+    private void PreviousDesktop_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        DesktopNavigationService.Previous();
+    }
+
+    private void NewDesktop_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        DesktopNavigationService.Create();
+    }
+
+    private void NextDesktop_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        DesktopNavigationService.Next();
+    }
+
+    private void QuickSettings_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        DesktopNavigationService.OpenQuickSettings();
+    }
+}
