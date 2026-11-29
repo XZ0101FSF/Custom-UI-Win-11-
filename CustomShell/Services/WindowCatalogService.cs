@@ -37,10 +37,23 @@ public sealed class WindowCatalogService
                 return true;
 
             string processName;
+            var executablePath = string.Empty;
             try
             {
                 using var process = Process.GetProcessById((int)processId);
                 processName = process.ProcessName;
+                try
+                {
+                    executablePath = process.MainModule?.FileName ?? string.Empty;
+                }
+                catch (Win32Exception)
+                {
+                    // Protected/system processes may not expose their executable path.
+                }
+                catch (InvalidOperationException)
+                {
+                    // The process may exit while its window is being enumerated.
+                }
             }
             catch (ArgumentException)
             {
@@ -55,7 +68,7 @@ public sealed class WindowCatalogService
                 return true;
             }
 
-            windows.Add(new DesktopWindow(handle, title, processName));
+            windows.Add(new DesktopWindow(handle, title, processName, executablePath));
             return true;
         }, IntPtr.Zero);
 
