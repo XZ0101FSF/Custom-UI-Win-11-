@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _previewCloseTimer = new();
     private readonly DispatcherTimer _autoHideTimer = new();
     private DockRevealWindow? _dockReveal;
+    private TrayIconService? _trayIcon;
     private int _openDockContextMenus;
     private WindowPreviewWindow? _windowPreview;
     private PinnedAppInfo? _draggedPinnedApp;
@@ -84,6 +85,7 @@ public partial class MainWindow : Window
 
         ShellDiagnostics.Write("MainWindow: showing top bar");
         _topBar.Show();
+        UpdateTrayIcon();
         ShellDiagnostics.Write("MainWindow: top bar Show returned");
         UpdateWindowPolling();
         UpdateAutoHideDock();
@@ -124,16 +126,49 @@ public partial class MainWindow : Window
 
         foreach (var hotKey in _hotKeys)
             hotKey.Dispose();
+        _trayIcon?.Dispose();
+        _trayIcon = null;
         _topBar.Close();
     }
 
     private void SettingsChanged(object? sender, EventArgs e)
     {
         RefreshPinnedApps();
+        UpdateTrayIcon();
         UpdateWindowPolling();
         UpdateAutoHideDock();
         ApplyDockAppearance();
     }
+
+
+    private void UpdateTrayIcon()
+    {
+        if (ShellSettingsService.Current.ShowTrayIcon)
+        {
+            _trayIcon ??= new TrayIconService(ShowShellFromTray, HideShellToTray, ExitFromTray);
+        }
+        else
+        {
+            _trayIcon?.Dispose();
+            _trayIcon = null;
+        }
+    }
+
+    private void ShowShellFromTray()
+    {
+        if (!IsVisible) Show();
+        if (!_topBar.IsVisible) _topBar.Show();
+        Activate();
+    }
+
+    private void HideShellToTray()
+    {
+        Hide();
+        _topBar.Hide();
+        _dockReveal?.Hide();
+    }
+
+    private void ExitFromTray() => Application.Current.Shutdown();
 
     private void ApplyDockAppearance()
     {
@@ -462,6 +497,7 @@ public partial class MainWindow : Window
             ShowSearch = current.ShowSearch,
             ShowNotificationsButton = current.ShowNotificationsButton,
             ShowControlCenterButton = current.ShowControlCenterButton,
+            ShowTrayIcon = current.ShowTrayIcon,
             LaunchAtStartup = current.LaunchAtStartup,
             ShowDockMagnification = current.ShowDockMagnification,
             DockIconSize = current.DockIconSize,
