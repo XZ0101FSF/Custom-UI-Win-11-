@@ -59,6 +59,30 @@ public partial class ControlCenterWindow : Window
     private void SnapLeft_Click(object sender, RoutedEventArgs e) => _layouts.SnapFirstLeft(_windows.GetVisibleWindows());
     private void SnapRight_Click(object sender, RoutedEventArgs e) => _layouts.SnapFirstRight(_windows.GetVisibleWindows());
 
+    private void MissionControl_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        DesktopNavigationService.OpenTaskView();
+    }
+
+    private void TaskView_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        DesktopNavigationService.OpenTaskView();
+    }
+
+    private void ClipboardHistory_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        DesktopNavigationService.OpenClipboardHistory();
+    }
+
+    private void Widgets_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        DesktopNavigationService.OpenWidgets();
+    }
+
     private void ApplyLayout(int columns)
     {
         var windows = _windows.GetVisibleWindows().Take(6).ToArray();
