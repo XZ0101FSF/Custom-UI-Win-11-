@@ -53,6 +53,7 @@ public partial class TopBarWindow : Window
         _clockTimer.Start();
         ShellSettingsService.SettingsChanged += SettingsChanged;
         UpdateStatusVisibility();
+        ApplyAppearance();
         _ = StartMediaMonitoringAsync();
         ShellDiagnostics.Write("TopBar: Loaded event completed");
     }
@@ -177,7 +178,22 @@ public partial class TopBarWindow : Window
         MemoryText.Text = memory is int load ? $"RAM {load}%" : "RAM --";
     }
 
-    private void SettingsChanged(object? sender, EventArgs e) => UpdateStatusVisibility();
+    private void SettingsChanged(object? sender, EventArgs e)
+    {
+        UpdateStatusVisibility();
+        ApplyAppearance();
+    }
+
+    private void ApplyAppearance()
+    {
+        var settings = ShellSettingsService.Current;
+        var scale = Math.Clamp(settings.TopBarScale * settings.FontScale, 0.65, 1.8);
+        TopBarSurface.RenderTransformOrigin = new Point(0.5, 0.5);
+        TopBarSurface.RenderTransform = new System.Windows.Media.ScaleTransform(scale, scale);
+        TopBarSurface.Opacity = settings.TopBarOpacity;
+        MediaIslandSurface.Visibility = settings.ShowMediaIsland ? Visibility.Visible : Visibility.Collapsed;
+        ClockSurface.Visibility = settings.ShowClock ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private void UpdateStatusVisibility()
     {
