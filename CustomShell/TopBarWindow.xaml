@@ -6,14 +6,14 @@
         AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True"
         Loaded="Window_Loaded" Closed="Window_Closed">
-    <Border CornerRadius="0,0,17,17" Background="#E8171C27"
+    <Border x:Name="TopBarSurface" CornerRadius="0,0,17,17" Background="#E8171C27"
             BorderBrush="#35FFFFFF" BorderThickness="0,0,0,1"
             Padding="18,5">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="285"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="360"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="◈" FontSize="17" Foreground="#9CCBFF" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -21,34 +21,96 @@
                            VerticalAlignment="Center"/>
                 <Button Content="Apps" Click="OpenLauncher_Click" Margin="14,0,0,0" Padding="10,5"
                         Background="#26313F" Foreground="#DCE5F2" BorderThickness="0" FontSize="10"/>
+                <Button Content="Windows" Click="OpenMissionControl_Click" Margin="6,0,0,0" Padding="10,5"
+                        Background="#26313F" Foreground="#DCE5F2" BorderThickness="0" FontSize="10"/>
+                <Button Content="Preferences" Click="OpenPreferences_Click" Margin="6,0,0,0" Padding="10,5"
+                        Background="#26313F" Foreground="#DCE5F2" BorderThickness="0" FontSize="10"/>
             </StackPanel>
 
-            <Button Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Width="250" Height="32" Padding="12,3" Click="OpenLauncher_Click"
-                    Background="#090C12" BorderBrush="#293342" BorderThickness="1">
-                <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Button.Template>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="⌕" FontSize="15" Foreground="#A9C9F4" Margin="0,0,7,0"/>
-                    <TextBlock Text="Search apps and actions" FontSize="10" Foreground="#C5CEDB" VerticalAlignment="Center"/>
-                    <TextBlock Text="  Ctrl Alt Space" FontSize="9" Foreground="#78869B" VerticalAlignment="Center"/>
-                </StackPanel>
-            </Button>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Button Width="190" Height="32" Padding="12,3" Click="OpenLauncher_Click"
+                        Background="#090C12" BorderBrush="#293342" BorderThickness="1">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Text="⌕" FontSize="15" Foreground="#A9C9F4" Margin="0,0,7,0"/>
+                        <TextBlock Text="Search apps" FontSize="10" Foreground="#C5CEDB" VerticalAlignment="Center"/>
+                        <TextBlock Text="  Ctrl Alt Space" FontSize="9" Foreground="#78869B" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Border x:Name="MediaIslandSurface" Width="172" Height="32" Margin="7,0,0,0" CornerRadius="16"
+                        Background="#090C12" BorderBrush="#293342" BorderThickness="1" Padding="4,2">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="27"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="MediaOpenButton" Click="ToggleMedia_Click" Background="Transparent"
+                                BorderThickness="0" Padding="4,0" ToolTip="Open media controls">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="12">
+                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="♫" FontSize="14" Foreground="#B7D5FF" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="MediaTrackText" Text="Nothing playing" MaxWidth="105"
+                                           FontSize="9" FontWeight="SemiBold" Foreground="#DCE5F2"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="MediaPlayButton" Grid.Column="1" Click="MediaPlayPause_Click"
+                                Background="#273240" Foreground="#EAF1FA" BorderThickness="0"
+                                Padding="0" IsEnabled="False" ToolTip="Play or pause">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="PlaySurface" Background="{TemplateBinding Background}" CornerRadius="10">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="PlaySurface" Property="Background" Value="#40536C"/>
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="PlaySurface" Property="Opacity" Value="0.35"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <TextBlock x:Name="MediaPlayGlyph" Text="▶" FontSize="10" HorizontalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+                </Border>
+            </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <TextBlock x:Name="MemoryText" Text="RAM --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <TextBlock x:Name="BatteryText" Text="Power --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,15,0"/>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock x:Name="ClockText" Text="--:--" FontSize="11" FontWeight="SemiBold"
-                               Foreground="#F5F7FB" HorizontalAlignment="Right"/>
-                    <TextBlock x:Name="DateText" Text="---" FontSize="9" Foreground="#9BA8BA"
-                               HorizontalAlignment="Right"/>
+                <TextBlock x:Name="CpuText" Text="CPU --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock x:Name="MemoryText" Text="RAM --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock x:Name="BatteryText" Text="Power --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <Button Content="☷" Click="OpenNotifications_Click" Width="29" Height="28" Margin="0,0,5,0"
+                        Background="#293443" Foreground="#E5EDF8" BorderThickness="0" FontSize="13"
+                        ToolTip="Windows Notifications"/>
+                <Button Content="⚙" Click="ToggleControlCenter_Click" Width="29" Height="28" Margin="0,0,8,0"
+                        Background="#293443" Foreground="#E5EDF8" BorderThickness="0" FontSize="14"
+                        ToolTip="Control Center"/>
+                <StackPanel x:Name="ClockSurface" VerticalAlignment="Center">
+                    <Button Click="ToggleCalendar_Click" Background="Transparent" BorderThickness="0" Padding="3,0"
+                            ToolTip="Calendar">
+                        <StackPanel>
+                            <TextBlock x:Name="ClockText" Text="--:--" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="#F5F7FB" HorizontalAlignment="Right"/>
+                            <TextBlock x:Name="DateText" Text="---" FontSize="9" Foreground="#9BA8BA"
+                                       HorizontalAlignment="Right"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </StackPanel>
         </Grid>

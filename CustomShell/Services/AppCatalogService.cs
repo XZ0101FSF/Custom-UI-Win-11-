@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.IO;
+using System.Security;
 using CustomShell.Models;
 
 namespace CustomShell.Services;
@@ -28,28 +30,8 @@ public sealed class AppCatalogService
             return _loadTask ??= Task.Run(() => LoadCore(cancellationToken), cancellationToken);
     }
 
-    public IReadOnlyList<LaunchableApp> Search(string? query, int limit = 40)
-    {
-        var apps = Apps;
-        if (string.IsNullOrWhiteSpace(query))
-            return apps.Take(limit).ToArray();
-
-        var term = query.Trim();
-        return apps
-            .Select(app => new
-            {
-                App = app,
-                Score = app.Name.StartsWith(term, StringComparison.OrdinalIgnoreCase) ? 0 :
-                    app.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ? 1 :
-                    app.Group.Contains(term, StringComparison.OrdinalIgnoreCase) ? 2 : 99
-            })
-            .Where(item => item.Score < 99)
-            .OrderBy(item => item.Score)
-            .ThenBy(item => item.App.Name, StringComparer.OrdinalIgnoreCase)
-            .Take(limit)
-            .Select(item => item.App)
-            .ToArray();
-    }
+    public IReadOnlyList<LaunchableApp> Search(string? query, int limit = 40) =>
+        AppSearchEngine.Search(Apps, query, limit);
 
     private void LoadCore(CancellationToken cancellationToken)
     {
@@ -70,9 +52,16 @@ public sealed class AppCatalogService
 
             try
             {
-                foreach (var shortcut in Directory.EnumerateFiles(programs, "*.lnk", SearchOption.AllDirectories))
+                foreach (var shortcut in Directory.EnumerateFiles(programs, "*", SearchOption.AllDirectories))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+
+                    var extension = Path.GetExtension(shortcut);
+                    if (!extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase) &&
+                        !extension.Equals(".url", StringComparison.OrdinalIgnoreCase) &&
+                        !extension.Equals(".appref-ms", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
                     var name = Path.GetFileNameWithoutExtension(shortcut);
                     if (string.IsNullOrWhiteSpace(name))
                         continue;
@@ -88,6 +77,10 @@ public sealed class AppCatalogService
             catch (UnauthorizedAccessException)
             {
                 // Some Start Menu entries are protected; skipping them is expected.
+            }
+            catch (SecurityException)
+            {
+                // Security policy can block individual Start Menu folders.
             }
             catch (IOException)
             {

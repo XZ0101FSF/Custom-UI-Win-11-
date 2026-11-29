@@ -62,17 +62,31 @@
                                 <ColumnDefinition Width="42"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="34"/>
                             </Grid.ColumnDefinitions>
                             <Border Width="34" Height="34" CornerRadius="10" Background="#344257" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Initial}" FontSize="15" FontWeight="SemiBold" Foreground="#F1F5FC"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Grid>
+                                    <Image x:Name="AppIcon" Source="{Binding Icon}" Width="34" Height="34" Stretch="Uniform"/>
+                                    <TextBlock x:Name="InitialText" Text="{Binding Initial}" FontSize="15" FontWeight="SemiBold"
+                                               Foreground="#F1F5FC" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="Collapsed"/>
+                                </Grid>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0">
                                 <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Text="{Binding Group}" FontSize="10" Foreground="#93A0B5" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="2" Text="↵" FontSize="15" Foreground="#8290A5" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="↵" FontSize="15" Foreground="#8290A5" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <Button Grid.Column="3" Content="＋" Tag="{Binding}" Click="PinApp_Click"
+                                    Width="28" Height="28" Background="Transparent" Foreground="#9EC8FF"
+                                    BorderThickness="0" FontSize="17" ToolTip="Pin to dock"/>
                         </Grid>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                <Setter TargetName="AppIcon" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="InitialText" Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>

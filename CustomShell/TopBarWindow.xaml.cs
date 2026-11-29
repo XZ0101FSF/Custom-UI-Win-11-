@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
 using CustomShell.Services;
@@ -7,42 +6,155 @@ namespace CustomShell;
 
 public partial class TopBarWindow : Window
 {
-    private readonly AppCatalogService _catalog;
     private readonly SystemStatusService _status = new();
+    private readonly MediaSessionService _media = new();
     private readonly DispatcherTimer _clockTimer = new();
     private readonly DispatcherTimer _systemTimer = new();
-    private LauncherWindow? _launcher;
+    private readonly DispatcherTimer _mediaRefreshDebounceTimer = new();
+    private bool _refreshingMediaIsland;
+    private MediaPopupWindow? _mediaPopup;
+    private ControlCenterWindow? _controlCenter;
+    private CalendarWindow? _calendar;
+    private SettingsWindow? _settings;
+    private MissionControlWindow? _missionControl;
+    private Func<LauncherWindow>? _getLauncher;
 
-    public TopBarWindow(AppCatalogService catalog)
+    public TopBarWindow()
     {
+        ShellDiagnostics.Write("TopBar: constructor entered");
         InitializeComponent();
-        _catalog = catalog;
+        ShellDiagnostics.Write("TopBar: XAML initialized");
 
         _clockTimer.Interval = TimeSpan.FromSeconds(1);
         _clockTimer.Tick += (_, _) => UpdateClock();
 
         _systemTimer.Interval = TimeSpan.FromSeconds(15);
         _systemTimer.Tick += (_, _) => UpdateSystemStatus();
+
+        _mediaRefreshDebounceTimer.Interval = TimeSpan.FromMilliseconds(300);
+        _mediaRefreshDebounceTimer.Tick += MediaRefreshDebounceTimer_Tick;
+        _media.SnapshotInvalidated += Media_SnapshotInvalidated;
     }
 
-    public void SetLauncher(LauncherWindow launcher) => _launcher = launcher;
+    public void SetLauncher(Func<LauncherWindow> getLauncher) => _getLauncher = getLauncher;
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        ShellDiagnostics.Write("TopBar: Loaded event entered");
+        WindowAnimationService.PopIn(this, 0.99, 220);
+        ShellDiagnostics.Write("TopBar: entrance animation configured");
         var workArea = SystemParameters.WorkArea;
         Left = workArea.Left;
         Top = workArea.Top;
         Width = workArea.Width;
+        ShellDiagnostics.Write("TopBar: positioned on work area");
         UpdateClock();
-        UpdateSystemStatus();
+        ShellDiagnostics.Write("TopBar: clock updated");
         _clockTimer.Start();
-        _systemTimer.Start();
+        ShellSettingsService.SettingsChanged += SettingsChanged;
+        UpdateStatusVisibility();
+        ApplyAppearance();
+        _ = StartMediaMonitoringAsync();
+        ShellDiagnostics.Write("TopBar: Loaded event completed");
     }
 
     private void Window_Closed(object? sender, EventArgs e)
     {
         _clockTimer.Stop();
         _systemTimer.Stop();
+        _mediaRefreshDebounceTimer.Stop();
+        _media.SnapshotInvalidated -= Media_SnapshotInvalidated;
+        _media.StopMonitoring();
+        _mediaPopup?.Close();
+        _controlCenter?.Close();
+        _calendar?.Close();
+        _settings?.Close();
+        _missionControl?.Close();
+        ShellSettingsService.SettingsChanged -= SettingsChanged;
+    }
+
+    private async Task StartMediaMonitoringAsync()
+    {
+        try
+        {
+            await _media.StartMonitoringAsync();
+            await RefreshMediaIslandAsync();
+        }
+        catch
+        {
+            MediaTrackText.Text = "Media unavailable";
+            MediaTrackText.ToolTip = "Windows media controls are unavailable";
+            MediaPlayButton.IsEnabled = false;
+        }
+    }
+
+    private void Media_SnapshotInvalidated(object? sender, EventArgs e)
+    {
+        if (!IsLoaded || Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+            return;
+
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.BeginInvoke(new Action(ScheduleMediaIslandRefresh));
+            return;
+        }
+
+        ScheduleMediaIslandRefresh();
+    }
+
+    private void ScheduleMediaIslandRefresh()
+    {
+        _mediaRefreshDebounceTimer.Stop();
+        _mediaRefreshDebounceTimer.Start();
+    }
+
+    private async void MediaRefreshDebounceTimer_Tick(object? sender, EventArgs e)
+    {
+        _mediaRefreshDebounceTimer.Stop();
+        await RefreshMediaIslandAsync();
+    }
+
+    private async Task RefreshMediaIslandAsync()
+    {
+        if (_refreshingMediaIsland || !IsLoaded)
+            return;
+
+        _refreshingMediaIsland = true;
+        try
+        {
+            var snapshot = await _media.GetCurrentSnapshotAsync();
+            if (!IsLoaded)
+                return;
+
+            var label = MediaIslandTextFormatter.Format(snapshot);
+            MediaTrackText.Text = label;
+            MediaTrackText.ToolTip = label;
+            MediaOpenButton.ToolTip = snapshot is null
+                ? "Nothing playing · Open media controls"
+                : $"{label} · {(snapshot.IsPlaying ? "Playing" : "Paused")} · Open media controls";
+
+            MediaPlayGlyph.Text = snapshot?.IsPlaying == true ? "Ⅱ" : "▶";
+            MediaPlayButton.IsEnabled = snapshot is not null;
+        }
+        catch
+        {
+            MediaTrackText.Text = "Media unavailable";
+            MediaTrackText.ToolTip = "Windows media controls are unavailable";
+            MediaPlayButton.IsEnabled = false;
+        }
+        finally
+        {
+            _refreshingMediaIsland = false;
+        }
+    }
+
+    private async void MediaPlayPause_Click(object sender, RoutedEventArgs e)
+    {
+        if (!MediaPlayButton.IsEnabled)
+            return;
+
+        await _media.TogglePlaybackAsync();
+        await RefreshMediaIslandAsync();
     }
 
     private void UpdateClock()
@@ -54,6 +166,9 @@ public partial class TopBarWindow : Window
 
     private void UpdateSystemStatus()
     {
+        var cpu = _status.GetCpuUsagePercent();
+        CpuText.Text = cpu is int cpuLoad ? $"CPU {cpuLoad}%" : "CPU --";
+
         var battery = _status.GetBattery();
         BatteryText.Text = battery.BatteryPercent is int percent
             ? $"Power {percent}%{(battery.OnAcPower ? " · AC" : string.Empty)}"
@@ -63,9 +178,83 @@ public partial class TopBarWindow : Window
         MemoryText.Text = memory is int load ? $"RAM {load}%" : "RAM --";
     }
 
-    private void OpenLauncher_Click(object sender, RoutedEventArgs e)
+    private void SettingsChanged(object? sender, EventArgs e)
     {
-        if (_launcher is not null)
-            _launcher.Present();
+        UpdateStatusVisibility();
+        ApplyAppearance();
     }
+
+    private void ApplyAppearance()
+    {
+        var settings = ShellSettingsService.Current;
+        var scale = Math.Clamp(settings.TopBarScale, 0.8, 1.25);
+        TopBarSurface.RenderTransformOrigin = new Point(0.5, 0.5);
+        TopBarSurface.RenderTransform = new System.Windows.Media.ScaleTransform(scale, scale);
+        TopBarSurface.Opacity = settings.TopBarOpacity;
+        VisualScaleService.ApplyTextScale(TopBarSurface, settings.FontScale);
+        MediaIslandSurface.Visibility = settings.ShowMediaIsland ? Visibility.Visible : Visibility.Collapsed;
+        ClockSurface.Visibility = settings.ShowClock ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdateStatusVisibility()
+    {
+        var enabled = ShellSettingsService.Current.ShowSystemStatus;
+        var visible = enabled ? Visibility.Visible : Visibility.Collapsed;
+        CpuText.Visibility = visible;
+        MemoryText.Visibility = visible;
+        BatteryText.Visibility = visible;
+
+        if (!IsLoaded)
+            return;
+
+        if (enabled)
+        {
+            UpdateSystemStatus();
+            _systemTimer.Start();
+        }
+        else
+        {
+            _systemTimer.Stop();
+        }
+    }
+
+    public void ToggleMissionControlPanel() =>
+        (_missionControl ??= new MissionControlWindow()).Present();
+
+    private void OpenMissionControl_Click(object sender, RoutedEventArgs e) => ToggleMissionControlPanel();
+
+    private void OpenPreferences_Click(object sender, RoutedEventArgs e) =>
+        (_settings ??= new SettingsWindow()).Present();
+
+    public void ToggleMediaPanel()
+    {
+        var panel = _mediaPopup ??= new MediaPopupWindow(_media);
+        if (panel.IsVisible)
+            panel.Hide();
+        else
+            panel.Present();
+    }
+
+    public void ToggleControlCenterPanel()
+    {
+        var panel = _controlCenter ??= new ControlCenterWindow();
+        if (panel.IsVisible)
+            panel.Hide();
+        else
+            panel.Present();
+    }
+
+    private void OpenLauncher_Click(object sender, RoutedEventArgs e) => _getLauncher?.Invoke().Present();
+
+    private void ToggleMedia_Click(object sender, RoutedEventArgs e) => ToggleMediaPanel();
+
+    private void OpenNotifications_Click(object sender, RoutedEventArgs e)
+    {
+        DesktopNavigationService.OpenNotifications();
+    }
+
+    private void ToggleCalendar_Click(object sender, RoutedEventArgs e) =>
+        (_calendar ??= new CalendarWindow()).Present();
+
+    private void ToggleControlCenter_Click(object sender, RoutedEventArgs e) => ToggleControlCenterPanel();
 }

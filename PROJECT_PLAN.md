@@ -1,57 +1,66 @@
-# Custom UI for Windows 11 — Product Plan
+# Custom Shell for Windows 11 — Product Plan
 
 ## Product goal
-Create a lightweight, native Windows desktop shell inspired by Seelen UI's productivity features and selected macOS interactions. This is not just a visual theme or dock.
+Build a lightweight, native Windows desktop shell inspired by Seelen UI's productivity features and selected macOS interactions. The objective is a practical desktop environment, not merely a visual theme.
 
 ## Design principles
-- Windows-native implementation; avoid Electron and browser-based desktop rendering.
-- Keep idle CPU and memory use low; measure actual usage before making performance claims.
+- Native Windows UI; no Electron or browser-rendered shell.
+- No unmeasured performance promises. Profile idle CPU, private bytes, responsiveness, and battery use.
 - Keyboard-first interactions with mouse support.
-- Modular features that can be enabled or disabled independently.
-- Preserve Windows Explorer and provide safe recovery paths.
-- Never hide or replace the native taskbar by default until the custom shell is stable and tested.
+- Modular features and locally stored preferences.
+- Preserve Windows Explorer and provide a known-good recovery path.
+- Do not hide or replace the native taskbar until AppBar integration, crash recovery, and rollback have passed hardware testing.
 
-## Feature roadmap
+## Current implementation status
+
+### Implemented in the development branch
+- Floating translucent dock with pinned shortcuts, drag-and-drop reordering, context-menu move controls, and unpin.
+- Hover live-window previews using the Windows DWM thumbnail API; click a preview to activate its source window.
+- Live visible-window enumeration, native icon loading, activation, minimize, and normal WM_CLOSE requests.
+- Cached Start Menu launcher with fuzzy search, keyboard selection, and Ctrl+Alt+Space.
+- Top bar with clock, date, memory load, battery status, media button, preferences, and navigation.
+- Top-bar media island with event-driven title/artist and playback state; quick play/pause plus full popup using the shared Windows global media-session manager.
+- Calendar and clock flyout.
+- Control Center with Windows settings entry points, exact monitor-work-area tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and Quick Settings.
+- Mission Control-style list of visible windows, plus native Task View shortcut.
+- System Monitor with live CPU, memory, disk, network, and battery readings, plus bounded 60-second CPU/RAM history charts.
+- User preferences for animations, running-app indicators, top-bar system status, left/center/right dock alignment, and optional dock auto-hide (off by default).
+- Lazy creation of the launcher and panels; Start Menu discovery waits until the launcher is first opened.
+- Native WinEvent hooks for running-window changes, with a slow reconciliation scan and polling fallback.
+- Per-user installer/uninstaller scripts that preserve settings by default and do not enable auto-start.
+- Safe quit action; normal Explorer and Windows taskbar remain enabled.
+- Automated Windows CI for tests, Release build, and win-x64 publishing.
+
+### Still incomplete
+- Richer packaged-app discovery beyond Start Menu shortcuts and full app icon polish.
+- Custom workspace enumeration and per-app workspace rules.
+- Native notification aggregation, custom quick-setting toggles, and richer widget cards.
+- Longer-term CPU/network/disk history and battery trends (the System Monitor currently provides 60-second CPU/RAM sparklines).
+- Configurable themes, accent colors, density, and more positioning options.
+- Full multi-monitor support, mixed-DPI placement, and display-change recovery (window tiling uses the nearest monitor's work area).
+- Reversible AppBar integration and safe taskbar takeover.
+- Updater.
+- Real-hardware performance profiling and reliability verification.
+
+## Roadmap
 
 ### Phase 1 — Core shell
-- Custom bottom dock / taskbar surface
-- Pinned and running application support
-- App activation and window previews
-- Top menu bar with clock, system tray and status indicators
-- Theme and layout settings
-- Startup behavior with a safe exit/recovery mechanism
+Current dock, launcher, top bar, live previews, pin management, window actions, saved dock alignment, optional dock auto-hide, and per-user install/uninstall scripts are implemented. Next: improve packaged-app discovery, display-change recovery, and shell lifecycle reliability.
 
 ### Phase 2 — Productivity
-- Spotlight-style launcher with fuzzy app search
-- Search installed apps and common Windows settings
-- Keyboard shortcut system
-- Clipboard history integration (using Windows capabilities)
-- Quick actions and searchable commands
+Improve fuzzy application/action search, keyboard shortcut customization, clipboard workflows, and searchable settings/actions.
 
 ### Phase 3 — Multitasking
-- Window snapping and tiling layouts
-- Keyboard-driven focus and window movement
-- Virtual desktop/workspace switcher
-- Mission Control-style overview
-- Per-application workspace rules
+Extend the existing DWM previews and visible-window management with workspace awareness, tiling refinements, and keyboard-driven window movement.
 
-### Phase 4 — Widgets and macOS-inspired features
-- Calendar and clock
-- Media controls
-- CPU, memory, network and battery widgets
-- Notification center and Do Not Disturb control
-- Quick settings flyouts
-- Liquid Glass-inspired visual effects
+### Phase 4 — Widgets and interface polish
+Add compact system widgets, themes, media artwork, notification integrations, and refined motion.
 
 ### Phase 5 — Reliability and release
-- Multi-monitor and DPI testing
-- Startup, sleep/wake and display-change testing
-- Performance profiling on an 8 GB Windows laptop
-- Settings backup/reset
-- Installer and reversible taskbar integration
+Test multi-monitor/DPI, sleep/wake, lock/unlock, Explorer restart, crash recovery, and uninstall rollback. Profile on the target 8 GB Windows laptop before enabling startup or taskbar takeover.
 
 ## Technical direction
-The current prototype uses C# and WPF targeting `net10.0-windows`. Keep the first milestone native and simple. Use Windows APIs only behind small service classes. Reassess UI technology only if measured performance or required Windows integration makes it necessary.
+Keep C# and WPF targeting net10.0-windows10.0.19041.0. Isolate Windows API calls in small services. Avoid background polling where event notifications are available; keep periodic refresh intervals low-frequency and limited to visible panels.
 
 ## Development and testing
-GitHub Codespaces is for editing and source management. WPF must be built and tested on Windows. The native Windows taskbar must remain available during early development.
+GitHub is the source of truth. Windows GitHub Actions runs automated tests, a Release build, and a win-x64 publish. WPF must still be exercised on the actual Windows laptop for rendering, shell integration, performance, DPI, sleep/wake, and recovery behavior.

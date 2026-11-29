@@ -1,38 +1,76 @@
-# Custom UI for Windows 11
+# Custom Shell for Windows 11
 
-A native, macOS-inspired desktop shell for Windows 11, built with C# and WPF.
+A native, productivity-focused Windows desktop shell inspired by Seelen UI and selected macOS interactions. Built with C# and WPF on .NET 10; it does not embed Chromium or Electron.
 
-## Current milestone
+> **Development preview:** this is an active build, not a production taskbar replacement. The normal Windows taskbar and Explorer stay enabled.
 
-The first milestone is a lightweight, always-on-top dock prototype. It is the foundation for the later menu bar, launcher, control center, and Windows shell integration.
+## Current feature set
+
+- **Dock:** pinned shortcuts, drag-and-drop ordering, move-left/move-right context controls, live running-window items, native application icons, and activation/minimize/close actions.
+- **Window previews:** hover a running app for a DWM live thumbnail; click the preview to focus that window.
+- **Application launcher:** cached Start Menu shortcut catalog, fuzzy app-name search, keyboard selection, and asynchronous icon loading.
+- **Top bar:** clock, date, system memory load, battery status, launcher and preferences access.
+- **Media island:** live track/artist text in the top bar, event-driven playback-state updates, quick play/pause, and a full popup with previous/next controls for compatible Windows media sessions.
+- **Calendar:** clock and monthly calendar flyout.
+- **Control Center:** Windows settings entry points, exact monitor-work-area tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and quick settings.
+- **Mission Control:** overview of visible application windows with one-click activation.
+- **System Monitor:** live CPU, memory, disk, network, and battery data with 60-second CPU/RAM sparklines; refreshes only while open.
+- **Preferences:** locally saved options for animations, running-app indicators, system status, left/center/right dock alignment, and optional dock auto-hide (off by default).
+- **Motion:** short, event-driven entrance animations; no continuous decorative animation loop.
+
+Some actions open the corresponding native Windows experience. These controls do not bypass Windows permission prompts or attempt unsupported system-level toggles.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| Ctrl + Alt + Space | Open application launcher |
+| Ctrl + Alt + M | Toggle media panel |
+| Ctrl + Alt + C | Toggle Control Center |
+| Ctrl + Alt + W | Open Mission Control |
+
+Windows-native shortcuts exposed in Control Center include Win + A (Quick Settings), Win + N (Notifications), Win + V (Clipboard history), Win + W (Widgets), and Win + Tab (Task View).
 
 ## Requirements
 
-- Windows 11
-- .NET 10 SDK
-- Visual Studio 2022 with the .NET desktop development workload, or the .NET CLI on Windows
+- Windows 11 x64
+- .NET 10 SDK to build from source
+- The published Windows x64 portable build bundles its .NET runtime and does not require a separate .NET Desktop Runtime installation
 
 ## Build and run
 
-From the repository folder on a Windows machine:
+From the repository root in PowerShell or Command Prompt:
 
-```powershell
-dotnet restore
-dotnet build
-dotnet run
-```
+    dotnet restore CustomShell/CustomShell.csproj
+    dotnet build CustomShell/CustomShell.csproj --configuration Release
+    dotnet run --project CustomShell/CustomShell.csproj
 
-> WPF is Windows-only. GitHub Codespaces can edit the source, but a Linux Codespace cannot run or validate this Windows desktop application.
+Run the unit tests:
 
-## Safety
+    dotnet test CustomShell.Tests/CustomShell.Tests.csproj --configuration Release
 
-The prototype does not terminate Explorer or modify Windows shell settings. Keep the native Windows taskbar available until shell integration is implemented and tested. Any later taskbar-hiding option should be reversible and opt-in.
+The Windows GitHub Actions workflow publishes a self-contained Windows x64 portable artifact on main pushes and pull requests. The executable bundles the .NET runtime; the artifact is a ZIP and can be extracted without installing a separate runtime.
 
-## Planned components
+> WPF is Windows-only. GitHub Codespaces can edit the source, but Linux Codespaces cannot run or validate this Windows desktop application.
 
-1. Native dock and taskbar experience
-2. Menu bar and system indicators
-3. Application launcher
-4. Control center
-5. Window management and visual effects
-6. Settings, themes, and startup integration
+## Local preferences
+
+Preferences are saved under the Local Application Data folder in CustomShell/settings.json.
+
+The app does not auto-start with Windows or hide/replace the native Windows taskbar. The custom dock can optionally auto-hide behind a thin reveal strip just above the taskbar; this is OFF by default. Pin ordering, dock alignment, and this preference are saved locally.
+
+## Install and uninstall
+
+The release package includes a double-click installer and a PowerShell installer. Extract the complete ZIP, then run `Install-CustomShell.cmd` (or run `Install-CustomShell.ps1` from PowerShell with a process-scoped execution-policy bypass).
+
+The installer copies the self-contained executable into your current user's Programs folder and creates Start Menu entries for Custom Shell and its uninstaller. It does not require administrator rights, add an auto-start entry, or replace the Windows taskbar.
+
+To remove it, use **Start Menu → Uninstall Custom Shell**. Close Custom Shell first. User preferences and diagnostic logs are preserved by default. To delete them too, run the installed uninstaller with `-RemoveUserSettings` from PowerShell.
+
+## Safety and remaining work
+
+Explorer and the native taskbar remain available as recovery paths. Do not replace or hide the native taskbar during this development stage.
+
+Still required before a daily-use release: broader packaged-app discovery, richer widgets and historical system metrics, theming/layout customization, full multi-monitor and DPI handling, AppBar/taskbar integration with rollback, an updater, and real-hardware performance and recovery testing.
+
+A successful CI build is not proof of runtime stability. Hardware-specific testing is still required on the target Windows laptop.

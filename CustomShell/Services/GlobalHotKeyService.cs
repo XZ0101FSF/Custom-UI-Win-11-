@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 
@@ -6,33 +7,45 @@ namespace CustomShell.Services;
 public sealed class GlobalHotKeyService : IDisposable
 {
     private const int WmHotKey = 0x0312;
-    private const uint ModAlt = 0x0001;
-    private const uint ModControl = 0x0002;
-    private const int HotKeyId = 0x51A7;
-    private const uint VkSpace = 0x20;
+    public const uint ModAlt = 0x0001;
+    public const uint ModControl = 0x0002;
+    private const uint ModNoRepeat = 0x4000;
 
     private readonly HwndSource _source;
     private readonly Action _callback;
+    private readonly int _hotKeyId;
     private bool _registered;
 
-    public GlobalHotKeyService(IntPtr windowHandle, Action callback)
+    public GlobalHotKeyService(IntPtr windowHandle, int hotKeyId, uint modifiers, uint virtualKey, Action callback)
     {
-        _callback = callback;
+        if (windowHandle == IntPtr.Zero)
+            throw new ArgumentException("A valid window handle is required.", nameof(windowHandle));
+
+        _callback = callback ?? throw new ArgumentNullException(nameof(callback));
+        _hotKeyId = hotKeyId;
         _source = HwndSource.FromHwnd(windowHandle)
-            ?? throw new InvalidOperationException("Unable to attach the launcher hotkey to the main window.");
+            ?? throw new InvalidOperationException("Unable to attach the global hotkey to the main window.");
 
         _source.AddHook(WindowProc);
-        _registered = RegisterHotKey(windowHandle, HotKeyId, ModControl | ModAlt, VkSpace);
+        _registered = RegisterHotKey(windowHandle, hotKeyId, modifiers | ModNoRepeat, virtualKey);
     }
 
     public bool IsRegistered => _registered;
 
     private IntPtr WindowProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (message == WmHotKey && wParam.ToInt32() == HotKeyId)
+        if (message != WmHotKey || wParam.ToInt32() != _hotKeyId)
+            return IntPtr.Zero;
+
+        // Do not allow exceptions to cross the native window-procedure boundary.
+        handled = true;
+        try
         {
-            handled = true;
             _callback();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Global hotkey {_hotKeyId} callback failed: {ex}");
         }
 
         return IntPtr.Zero;
@@ -43,7 +56,7 @@ public sealed class GlobalHotKeyService : IDisposable
         _source.RemoveHook(WindowProc);
         if (_registered)
         {
-            UnregisterHotKey(_source.Handle, HotKeyId);
+            _ = UnregisterHotKey(_source.Handle, _hotKeyId);
             _registered = false;
         }
     }
