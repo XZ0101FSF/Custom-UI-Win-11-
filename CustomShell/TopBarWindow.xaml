@@ -11,9 +11,9 @@
             Padding="18,5">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="285"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="430"/>
+                <ColumnDefinition Width="360"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="◈" FontSize="17" Foreground="#9CCBFF" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -44,21 +44,51 @@
                         <TextBlock Text="  Ctrl Alt Space" FontSize="9" Foreground="#78869B" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <Button Width="86" Height="32" Margin="7,0,0,0" Padding="8,3" Click="ToggleMedia_Click"
-                        Background="#090C12" BorderBrush="#293342" BorderThickness="1">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" Padding="{TemplateBinding Padding}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </ControlTemplate>
-                    </Button.Template>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <TextBlock Text="♫" FontSize="14" Foreground="#B7D5FF" Margin="0,0,5,0"/>
-                        <TextBlock Text="MEDIA" FontSize="9" FontWeight="Bold" Foreground="#DCE5F2" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
+                <Border Width="172" Height="32" Margin="7,0,0,0" CornerRadius="16"
+                        Background="#090C12" BorderBrush="#293342" BorderThickness="1" Padding="4,2">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="27"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="MediaOpenButton" Click="ToggleMedia_Click" Background="Transparent"
+                                BorderThickness="0" Padding="4,0" ToolTip="Open media controls">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="12">
+                                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="♫" FontSize="14" Foreground="#B7D5FF" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="MediaTrackText" Text="Nothing playing" MaxWidth="105"
+                                           FontSize="9" FontWeight="SemiBold" Foreground="#DCE5F2"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="MediaPlayButton" Grid.Column="1" Click="MediaPlayPause_Click"
+                                Background="#273240" Foreground="#EAF1FA" BorderThickness="0"
+                                Padding="0" IsEnabled="False" ToolTip="Play or pause">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="PlaySurface" Background="{TemplateBinding Background}" CornerRadius="10">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="PlaySurface" Property="Background" Value="#40536C"/>
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="PlaySurface" Property="Opacity" Value="0.35"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <TextBlock x:Name="MediaPlayGlyph" Text="▶" FontSize="10" HorizontalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+                </Border>
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
