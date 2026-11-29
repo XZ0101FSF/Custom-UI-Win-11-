@@ -401,12 +401,12 @@ public partial class MainWindow : Window
         var app = _draggedPinnedApp;
         _draggedPinnedApp = null;
         _ignoreNextPinnedClick = true;
-        _ = DragDrop.DoDragDrop(button, app, DragDropEffects.Move);
+        _ = DragDrop.DoDragDrop(button, app.Target, DragDropEffects.Move);
     }
 
     private void PinnedApp_DragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(typeof(PinnedAppInfo))
+        e.Effects = e.Data.GetDataPresent(DataFormats.StringFormat)
             ? DragDropEffects.Move
             : DragDropEffects.None;
         e.Handled = true;
@@ -415,12 +415,12 @@ public partial class MainWindow : Window
     private void PinnedApp_Drop(object sender, DragEventArgs e)
     {
         if (sender is not Button { Tag: PinnedAppInfo target } targetButton ||
-            e.Data.GetData(typeof(PinnedAppInfo)) is not PinnedAppInfo dragged)
+            e.Data.GetData(DataFormats.StringFormat) is not string draggedTarget)
             return;
 
         var pins = ShellSettingsService.Current.PinnedApps.Select(CopyPinnedApp).ToList();
         var sourceIndex = pins.FindIndex(pin =>
-            string.Equals(pin.Target, dragged.Target, StringComparison.OrdinalIgnoreCase));
+            string.Equals(pin.Target, draggedTarget, StringComparison.OrdinalIgnoreCase));
         var targetIndex = pins.FindIndex(pin =>
             string.Equals(pin.Target, target.Target, StringComparison.OrdinalIgnoreCase));
 
