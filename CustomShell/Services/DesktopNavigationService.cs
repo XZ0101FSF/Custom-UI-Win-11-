@@ -8,6 +8,7 @@ public static class DesktopNavigationService
     private const byte VkLeft = 0x25;
     private const byte VkRight = 0x27;
     private const byte VkD = 0x44;
+    private const byte VkTab = 0x09;
     private const uint KeyEventKeyUp = 0x0002;
 
     public static void Previous() => SendChord(VkLWin, VkControl, VkLeft);
@@ -15,6 +16,9 @@ public static class DesktopNavigationService
     public static void Create() => SendChord(VkLWin, VkControl, VkD);
     public static void OpenQuickSettings() => SendChord(VkLWin, 0x41);
     public static void OpenNotifications() => SendChord(VkLWin, 0x4E);
+    public static void OpenClipboardHistory() => SendChord(VkLWin, 0x56);
+    public static void OpenWidgets() => SendChord(VkLWin, 0x57);
+    public static void OpenTaskView() => SendChord(VkLWin, VkTab);
 
     private static void SendChord(params byte[] keys)
     {
