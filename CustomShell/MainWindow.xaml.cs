@@ -24,6 +24,9 @@ public partial class MainWindow : Window
     private readonly WindowEventHookService _windowEvents = new();
     private readonly List<GlobalHotKeyService> _hotKeys = new();
     private readonly DispatcherTimer _previewCloseTimer = new();
+    private readonly DispatcherTimer _autoHideTimer = new();
+    private DockRevealWindow? _dockReveal;
+    private int _openDockContextMenus;
     private WindowPreviewWindow? _windowPreview;
     private PinnedAppInfo? _draggedPinnedApp;
     private Point _pinnedDragStart;
@@ -33,6 +36,8 @@ public partial class MainWindow : Window
     {
         ShellDiagnostics.Write("MainWindow: constructor entered");
         InitializeComponent();
+        MouseEnter += Dock_MouseEnter;
+        MouseLeave += Dock_MouseLeave;
         ShellDiagnostics.Write("MainWindow: XAML initialized");
 
         ShellDiagnostics.Write("MainWindow: creating top bar");
@@ -61,6 +66,9 @@ public partial class MainWindow : Window
         _previewCloseTimer.Interval = TimeSpan.FromMilliseconds(320);
         _previewCloseTimer.Tick += (_, _) => CloseWindowPreview();
 
+        _autoHideTimer.Interval = TimeSpan.FromMilliseconds(1100);
+        _autoHideTimer.Tick += AutoHideTimer_Tick;
+
         // The launcher and Start Menu catalogue are created only when first requested.
         ShellDiagnostics.Write("MainWindow: constructor completed");
     }
@@ -77,6 +85,7 @@ public partial class MainWindow : Window
         _topBar.Show();
         ShellDiagnostics.Write("MainWindow: top bar Show returned");
         UpdateWindowPolling();
+        UpdateAutoHideDock();
 
         var handle = new WindowInteropHelper(this).Handle;
         ShellDiagnostics.Write("MainWindow: registering global shortcuts");
@@ -94,6 +103,13 @@ public partial class MainWindow : Window
         _windowEvents.WindowsChanged -= WindowEvents_WindowsChanged;
         _windowEvents.Dispose();
         _previewCloseTimer.Stop();
+        _autoHideTimer.Stop();
+        if (_dockReveal is not null)
+        {
+            _dockReveal.RevealRequested -= DockReveal_RevealRequested;
+            _dockReveal.Close();
+            _dockReveal = null;
+        }
         _windowPreview?.Close();
         _windowPreview = null;
         ShellSettingsService.SettingsChanged -= SettingsChanged;
@@ -113,6 +129,7 @@ public partial class MainWindow : Window
     {
         RefreshPinnedApps();
         UpdateWindowPolling();
+        UpdateAutoHideDock();
     }
 
     private void UpdateWindowPolling()
@@ -148,6 +165,113 @@ public partial class MainWindow : Window
         // Coalesce bursts (for example, an application creating several windows).
         _windowEventDebounceTimer.Stop();
         _windowEventDebounceTimer.Start();
+    }
+
+    private void UpdateAutoHideDock()
+    {
+        if (!IsLoaded)
+            return;
+
+        if (!ShellSettingsService.Current.AutoHideDock)
+        {
+            _autoHideTimer.Stop();
+            if (_dockReveal is not null)
+            {
+                _dockReveal.RevealRequested -= DockReveal_RevealRequested;
+                _dockReveal.Close();
+                _dockReveal = null;
+            }
+
+            if (!IsVisible)
+                Show();
+            return;
+        }
+
+        if (_dockReveal is null)
+        {
+            _dockReveal = new DockRevealWindow();
+            _dockReveal.RevealRequested += DockReveal_RevealRequested;
+        }
+
+        _dockReveal.PositionStrip();
+        if (IsMouseOver)
+        {
+            _autoHideTimer.Stop();
+            _dockReveal.Hide();
+            if (!IsVisible)
+            {
+                Show();
+                WindowAnimationService.PopIn(this, 0.98, 150);
+            }
+        }
+        else
+        {
+            _autoHideTimer.Stop();
+            if (IsVisible)
+                Hide();
+            if (!_dockReveal.IsVisible)
+                _dockReveal.Show();
+        }
+    }
+
+    private void DockReveal_RevealRequested(object? sender, EventArgs e)
+    {
+        _autoHideTimer.Stop();
+        _dockReveal?.Hide();
+        if (!IsVisible)
+        {
+            Show();
+            WindowAnimationService.PopIn(this, 0.98, 150);
+        }
+    }
+
+    private void Dock_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!ShellSettingsService.Current.AutoHideDock)
+            return;
+
+        _autoHideTimer.Stop();
+        _dockReveal?.Hide();
+    }
+
+    private void Dock_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!ShellSettingsService.Current.AutoHideDock || _openDockContextMenus > 0)
+            return;
+
+        _autoHideTimer.Stop();
+        _autoHideTimer.Start();
+    }
+
+    private void DockContextMenu_Opened(object sender, RoutedEventArgs e)
+    {
+        _openDockContextMenus++;
+        _autoHideTimer.Stop();
+    }
+
+    private void DockContextMenu_Closed(object sender, RoutedEventArgs e)
+    {
+        _openDockContextMenus = Math.Max(0, _openDockContextMenus - 1);
+        if (ShellSettingsService.Current.AutoHideDock && !IsMouseOver && _openDockContextMenus == 0)
+        {
+            _autoHideTimer.Stop();
+            _autoHideTimer.Start();
+        }
+    }
+
+    private void AutoHideTimer_Tick(object? sender, EventArgs e)
+    {
+        _autoHideTimer.Stop();
+
+        if (!ShellSettingsService.Current.AutoHideDock ||
+            !IsVisible ||
+            IsMouseOver ||
+            _openDockContextMenus > 0 ||
+            System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+            return;
+
+        Hide();
+        _dockReveal?.Show();
     }
 
     private void RefreshPinnedApps()
@@ -249,6 +373,7 @@ public partial class MainWindow : Window
             ShowRunningApps = current.ShowRunningApps,
             ShowSystemStatus = current.ShowSystemStatus,
             DockAlignment = current.DockAlignment,
+            AutoHideDock = current.AutoHideDock,
             PinnedApps = pins
         });
     }
@@ -264,6 +389,7 @@ public partial class MainWindow : Window
         Left = DockPlacementService.CalculateLeft(
             workArea.Left, workArea.Width, Width, ShellSettingsService.Current.DockAlignment);
         Top = workArea.Bottom - Height - 12;
+        _dockReveal?.PositionStrip();
     }
 
     private void RefreshRunningWindows()
@@ -420,8 +546,20 @@ public partial class MainWindow : Window
             return _windowPreview;
 
         _windowPreview = new WindowPreviewWindow();
-        _windowPreview.PointerEntered += (_, _) => _previewCloseTimer.Stop();
-        _windowPreview.PointerLeft += (_, _) => ScheduleWindowPreviewClose();
+        _windowPreview.PointerEntered += (_, _) =>
+        {
+            _previewCloseTimer.Stop();
+            _autoHideTimer.Stop();
+        };
+        _windowPreview.PointerLeft += (_, _) =>
+        {
+            ScheduleWindowPreviewClose();
+            if (ShellSettingsService.Current.AutoHideDock && !IsMouseOver)
+            {
+                _autoHideTimer.Stop();
+                _autoHideTimer.Start();
+            }
+        };
         return _windowPreview;
     }
 
