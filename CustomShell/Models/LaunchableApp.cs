@@ -1,3 +1,5 @@
+using System.Windows.Media.Imaging;
+
 namespace CustomShell.Models;
 
 public sealed record LaunchableApp(string Name, string ShortcutPath, string Group)
@@ -5,4 +7,6 @@ public sealed record LaunchableApp(string Name, string ShortcutPath, string Grou
     public string Initial => string.IsNullOrWhiteSpace(Name)
         ? "?"
         : Name.Trim()[0].ToString().ToUpperInvariant();
+
+    public BitmapSource? Icon { get; set; }
 }
