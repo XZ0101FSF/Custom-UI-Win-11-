@@ -12,6 +12,7 @@ if ([string]::IsNullOrWhiteSpace($InstallDirectory)) {
 
 $sourceExe = Join-Path $PSScriptRoot "CustomShell.exe"
 $uninstallSource = Join-Path $PSScriptRoot "Uninstall-CustomShell.ps1"
+$uninstallLauncherSource = Join-Path $PSScriptRoot "Uninstall-CustomShell.cmd"
 
 if (-not (Test-Path -LiteralPath $sourceExe -PathType Leaf)) {
     throw "CustomShell.exe was not found beside this installer. Extract the complete release ZIP first."
@@ -19,6 +20,9 @@ if (-not (Test-Path -LiteralPath $sourceExe -PathType Leaf)) {
 
 if (-not (Test-Path -LiteralPath $uninstallSource -PathType Leaf)) {
     throw "Uninstall-CustomShell.ps1 was not found beside this installer."
+}
+if (-not (Test-Path -LiteralPath $uninstallLauncherSource -PathType Leaf)) {
+    throw "Uninstall-CustomShell.cmd was not found beside this installer."
 }
 
 $targetDirectory = [System.IO.Path]::GetFullPath($InstallDirectory)
@@ -53,6 +57,7 @@ try {
     Copy-Item -LiteralPath $sourceExe -Destination $tempExe -Force
     Move-Item -LiteralPath $tempExe -Destination $targetExe -Force
     Copy-Item -LiteralPath $uninstallSource -Destination (Join-Path $targetDirectory "Uninstall-CustomShell.ps1") -Force
+    Copy-Item -LiteralPath $uninstallLauncherSource -Destination (Join-Path $targetDirectory "Uninstall-CustomShell.cmd") -Force
     Set-Content -LiteralPath $installMarker -Value "Custom Shell installation marker" -Encoding utf8
 
     New-Item -ItemType Directory -Path $StartMenuDirectory -Force | Out-Null
