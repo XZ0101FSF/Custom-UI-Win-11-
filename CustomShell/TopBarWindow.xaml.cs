@@ -191,6 +191,7 @@ public partial class TopBarWindow : Window
         TopBarSurface.RenderTransformOrigin = new Point(0.5, 0.5);
         TopBarSurface.RenderTransform = new System.Windows.Media.ScaleTransform(scale, scale);
         TopBarSurface.Opacity = settings.TopBarOpacity;
+        try { TopBarSurface.BorderBrush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(settings.AccentColor)); } catch { }
         VisualScaleService.ApplyTextScale(TopBarSurface, settings.FontScale);
         MediaIslandSurface.Visibility = settings.ShowMediaIsland ? Visibility.Visible : Visibility.Collapsed;
         ClockSurface.Visibility = settings.ShowClock ? Visibility.Visible : Visibility.Collapsed;
