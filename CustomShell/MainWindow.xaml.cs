@@ -1,3 +1,7 @@
+using Point = System.Windows.Point;
+using DragEventArgs = System.Windows.DragEventArgs;
+using Color = System.Windows.Media.Color;
+using ColorConverter = System.Windows.Media.ColorConverter;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
