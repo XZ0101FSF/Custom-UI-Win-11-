@@ -7,9 +7,19 @@
 <CheckBox x:Name="RunningAppsCheck" Content="Show running apps in dock" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
 <CheckBox x:Name="SystemStatusCheck" Content="Show CPU, RAM and battery in top bar" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
 <CheckBox x:Name="MediaIslandCheck" Content="Show media island / playback controls" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
-<CheckBox x:Name="ClockCheck" Content="Show clock and date" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="ClockCheck" Content="Show clock" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="DateCheck" Content="Show date under clock" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="CpuCheck" Content="Show CPU usage" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="MemoryCheck" Content="Show RAM usage" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="BatteryCheck" Content="Show battery / power status" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="DockLabelsCheck" Content="Show pinned app names in dock" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="RunningLabelsCheck" Content="Show running app names in dock" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="BrandingCheck" Content="Show Custom Shell branding" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="SearchCheck" Content="Show top bar search button" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="NotificationsCheck" Content="Show notifications button" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
+<CheckBox x:Name="ControlCenterCheck" Content="Show Control Center button" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,13"/>
 <CheckBox x:Name="AutoHideDockCheck" Content="Auto-hide dock until pointer reaches screen edge" Foreground="#E5EBF4" FontSize="12" Margin="0,0,0,18"/>
-<TextBlock Text="LAYOUT" FontSize="9" FontWeight="Bold" Foreground="#91A3BC" Margin="0,0,0,10"/>
+<TextBlock Text="LAYOUT" FontSize="9" FontWeight="Bold" Foreground="#91A3BC" Margin="0,8,0,10"/>
 <Grid Margin="0,0,0,14"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="140"/></Grid.ColumnDefinitions><TextBlock Text="Dock alignment" Foreground="#E5EBF4" FontSize="12" VerticalAlignment="Center"/><ComboBox x:Name="DockAlignmentCombo" Grid.Column="1" Height="30" Background="#293443" Foreground="#F1F5FB" BorderBrush="#44556D" Padding="6,3" VerticalContentAlignment="Center"/></Grid>
 <TextBlock Text="APPEARANCE" FontSize="9" FontWeight="Bold" Foreground="#91A3BC" Margin="0,3,0,12"/>
 <TextBlock Text="Dock size" Foreground="#E5EBF4" FontSize="12"/><Slider x:Name="DockScaleSlider" Minimum="0.8" Maximum="1.3" Value="1" TickFrequency="0.05" Margin="0,3,0,12"/>
