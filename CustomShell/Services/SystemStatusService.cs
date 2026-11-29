@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using System.IO;
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 
 namespace CustomShell.Services;
@@ -5,9 +8,13 @@ namespace CustomShell.Services;
 public sealed class SystemStatusService
 {
     private readonly object _cpuSync = new();
+    private readonly object _networkSync = new();
     private ulong? _lastIdle;
     private ulong? _lastKernel;
     private ulong? _lastUser;
+    private long? _lastReceivedBytes;
+    private long? _lastSentBytes;
+    private long _lastNetworkTimestamp;
 
     public (int? BatteryPercent, bool OnAcPower) GetBattery()
     {
@@ -57,6 +64,90 @@ public sealed class SystemStatusService
 
             var busyDelta = totalDelta > idleDelta ? totalDelta - idleDelta : 0;
             return Math.Clamp((int)Math.Round(busyDelta * 100d / totalDelta), 0, 100);
+        }
+    }
+
+    /// <summary>Returns aggregate active-interface throughput in KiB/s; first sample returns null.</summary>
+    public (double DownloadKiBps, double UploadKiBps)? GetNetworkRates()
+    {
+        long received = 0;
+        long sent = 0;
+
+        try
+        {
+            foreach (var network in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (network.OperationalStatus != OperationalStatus.Up ||
+                    network.NetworkInterfaceType == NetworkInterfaceType.Loopback)
+                    continue;
+
+                try
+                {
+                    var statistics = network.GetIPv4Statistics();
+                    received += statistics.BytesReceived;
+                    sent += statistics.BytesSent;
+                }
+                catch (NetworkInformationException)
+                {
+                    // An adapter can disappear between enumeration and statistics collection.
+                }
+            }
+        }
+        catch (NetworkInformationException)
+        {
+            return null;
+        }
+
+        var now = Stopwatch.GetTimestamp();
+        lock (_networkSync)
+        {
+            if (_lastReceivedBytes is null || _lastSentBytes is null || _lastNetworkTimestamp == 0 ||
+                received < _lastReceivedBytes || sent < _lastSentBytes)
+            {
+                _lastReceivedBytes = received;
+                _lastSentBytes = sent;
+                _lastNetworkTimestamp = now;
+                return null;
+            }
+
+            var seconds = Stopwatch.GetElapsedTime(_lastNetworkTimestamp, now).TotalSeconds;
+            var download = received - _lastReceivedBytes.Value;
+            var upload = sent - _lastSentBytes.Value;
+            _lastReceivedBytes = received;
+            _lastSentBytes = sent;
+            _lastNetworkTimestamp = now;
+
+            if (seconds <= 0)
+                return null;
+
+            return (download / 1024d / seconds, upload / 1024d / seconds);
+        }
+    }
+
+    /// <summary>Returns system-drive free and total bytes, or null when unavailable.</summary>
+    public (long FreeBytes, long TotalBytes, int FreePercent)? GetSystemDriveUsage()
+    {
+        try
+        {
+            var root = Path.GetPathRoot(Environment.SystemDirectory);
+            if (string.IsNullOrWhiteSpace(root))
+                return null;
+
+            var drive = new DriveInfo(root);
+            if (!drive.IsReady || drive.TotalSize <= 0)
+                return null;
+
+            var free = Math.Clamp(drive.AvailableFreeSpace, 0, drive.TotalSize);
+            var percent = (int)Math.Round(free * 100d / drive.TotalSize);
+            return (free, drive.TotalSize, Math.Clamp(percent, 0, 100));
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
         }
     }
 
