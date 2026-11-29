@@ -10,7 +10,7 @@ A native, productivity-focused Windows desktop shell inspired by Seelen UI and s
 - **Window previews:** hover a running app for a DWM live thumbnail; click the preview to focus that window.
 - **Application launcher:** cached Start Menu shortcut catalog, fuzzy app-name search, keyboard selection, and asynchronous icon loading.
 - **Top bar:** clock, date, system memory load, battery status, launcher and preferences access.
-- **Media island:** Windows global media-session metadata and play/pause/previous/next controls for compatible players.
+- **Media island:** live track/artist text in the top bar, event-driven playback-state updates, quick play/pause, and a full popup with previous/next controls for compatible Windows media sessions.
 - **Calendar:** clock and monthly calendar flyout.
 - **Control Center:** Windows settings entry points, exact monitor-work-area tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and quick settings.
 - **Mission Control:** overview of visible application windows with one-click activation.
