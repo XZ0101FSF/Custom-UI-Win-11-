@@ -16,7 +16,7 @@ public partial class MainWindow : Window
     private readonly LauncherWindow _launcher;
     private readonly TopBarWindow _topBar;
     private readonly DispatcherTimer _windowTimer = new();
-    private GlobalHotKeyService? _hotKey;
+    private readonly List<GlobalHotKeyService> _hotKeys = new();
 
     public MainWindow()
     {
@@ -46,20 +46,17 @@ public partial class MainWindow : Window
         RefreshRunningWindows();
         _windowTimer.Start();
 
-        try
-        {
-            _hotKey = new GlobalHotKeyService(new WindowInteropHelper(this).Handle, OpenLauncherWindow);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Global launcher shortcut unavailable: {ex.Message}");
-        }
+        var handle = new WindowInteropHelper(this).Handle;
+        RegisterHotKey(handle, 0x51A7, 0x20, OpenLauncherWindow, "launcher");
+        RegisterHotKey(handle, 0x51A8, 0x4D, _topBar.ToggleMediaPanel, "media panel");
+        RegisterHotKey(handle, 0x51A9, 0x43, _topBar.ToggleControlCenterPanel, "control center");
     }
 
     private void Window_Closed(object? sender, EventArgs e)
     {
         _windowTimer.Stop();
-        _hotKey?.Dispose();
+        foreach (var hotKey in _hotKeys)
+            hotKey.Dispose();
         _topBar.Close();
         _launcher.Close();
     }
@@ -117,6 +114,22 @@ public partial class MainWindow : Window
     {
         if (sender is FrameworkElement { Tag: IntPtr handle })
             WindowCatalogService.Activate(handle);
+    }
+
+    private void RegisterHotKey(IntPtr handle, int id, uint key, Action callback, string name)
+    {
+        try
+        {
+            var service = new GlobalHotKeyService(handle, id,
+                GlobalHotKeyService.ModControl | GlobalHotKeyService.ModAlt, key, callback);
+            _hotKeys.Add(service);
+            if (!service.IsRegistered)
+                Debug.WriteLine($"Global shortcut for {name} is already in use.");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Global shortcut for {name} unavailable: {ex.Message}");
+        }
     }
 
     private void OpenLauncher(object sender, RoutedEventArgs e) => OpenLauncherWindow();
