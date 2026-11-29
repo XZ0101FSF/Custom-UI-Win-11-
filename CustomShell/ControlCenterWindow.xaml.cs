@@ -8,6 +8,7 @@ public partial class ControlCenterWindow : Window
 {
     private readonly WindowCatalogService _windows = new();
     private readonly WindowLayoutService _layouts = new();
+    private readonly MissionControlWindow _missionControl = new();
 
     public ControlCenterWindow()
     {
@@ -62,7 +63,7 @@ public partial class ControlCenterWindow : Window
     private void MissionControl_Click(object sender, RoutedEventArgs e)
     {
         Hide();
-        DesktopNavigationService.OpenTaskView();
+        _missionControl.Present();
     }
 
     private void TaskView_Click(object sender, RoutedEventArgs e)
@@ -112,6 +113,12 @@ public partial class ControlCenterWindow : Window
     {
         Hide();
         DesktopNavigationService.OpenQuickSettings();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _missionControl.Close();
+        base.OnClosed(e);
     }
 
     private void Exit_Click(object sender, RoutedEventArgs e)
