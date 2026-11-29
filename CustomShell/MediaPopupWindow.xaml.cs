@@ -6,12 +6,13 @@ namespace CustomShell;
 
 public partial class MediaPopupWindow : Window
 {
-    private readonly MediaSessionService _media = new();
+    private readonly MediaSessionService _media;
     private readonly DispatcherTimer _refreshTimer = new();
     private bool _refreshing;
 
-    public MediaPopupWindow()
+    public MediaPopupWindow(MediaSessionService? media = null)
     {
+        _media = media ?? new MediaSessionService();
         InitializeComponent();
         _refreshTimer.Interval = TimeSpan.FromSeconds(3);
         _refreshTimer.Tick += async (_, _) => await RefreshSessionAsync();
