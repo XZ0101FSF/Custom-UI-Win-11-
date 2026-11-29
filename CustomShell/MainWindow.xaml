@@ -56,7 +56,12 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Button Style="{StaticResource DockButton}" Tag="{Binding}" Click="LaunchPinnedApp"
-                                ToolTip="{Binding Name}">
+                                ToolTip="Drag to reorder · right-click for options"
+                                AllowDrop="True"
+                                PreviewMouseLeftButtonDown="PinnedApp_MouseLeftButtonDown"
+                                PreviewMouseMove="PinnedApp_MouseMove"
+                                DragOver="PinnedApp_DragOver"
+                                Drop="PinnedApp_Drop">
                             <Button.ContextMenu>
                                 <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
                                     <MenuItem Header="Move left" Tag="{Binding}" Click="MovePinnedAppLeft"/>
