@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Input;
 using CustomShell.Services;
 
 namespace CustomShell;
@@ -69,6 +70,14 @@ public partial class WindowPreviewWindow : Window
 
         var attached = _thumbnail.Attach(destinationWindow, _sourceHandle, rectangle);
         FallbackText.Visibility = attached ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void PreviewSurface_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        var sourceHandle = _sourceHandle;
+        HidePreview();
+        WindowCatalogService.Activate(sourceHandle);
+        e.Handled = true;
     }
 
     private void Window_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e) =>
