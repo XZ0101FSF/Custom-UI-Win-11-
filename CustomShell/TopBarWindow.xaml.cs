@@ -194,15 +194,20 @@ public partial class TopBarWindow : Window
         VisualScaleService.ApplyTextScale(TopBarSurface, settings.FontScale);
         MediaIslandSurface.Visibility = settings.ShowMediaIsland ? Visibility.Visible : Visibility.Collapsed;
         ClockSurface.Visibility = settings.ShowClock ? Visibility.Visible : Visibility.Collapsed;
+        DateText.Visibility = settings.ShowDate ? Visibility.Visible : Visibility.Collapsed;
+        BrandingSurface.Visibility = settings.ShowBranding ? Visibility.Visible : Visibility.Collapsed;
+        SearchSurface.Visibility = settings.ShowSearch ? Visibility.Visible : Visibility.Collapsed;
+        NotificationsButton.Visibility = settings.ShowNotificationsButton ? Visibility.Visible : Visibility.Collapsed;
+        ControlCenterButton.Visibility = settings.ShowControlCenterButton ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateStatusVisibility()
     {
         var enabled = ShellSettingsService.Current.ShowSystemStatus;
         var visible = enabled ? Visibility.Visible : Visibility.Collapsed;
-        CpuText.Visibility = visible;
-        MemoryText.Visibility = visible;
-        BatteryText.Visibility = visible;
+        CpuText.Visibility = visible && ShellSettingsService.Current.ShowCpu ? Visibility.Visible : Visibility.Collapsed;
+        MemoryText.Visibility = visible && ShellSettingsService.Current.ShowMemory ? Visibility.Visible : Visibility.Collapsed;
+        BatteryText.Visibility = visible && ShellSettingsService.Current.ShowBattery ? Visibility.Visible : Visibility.Collapsed;
 
         if (!IsLoaded)
             return;
