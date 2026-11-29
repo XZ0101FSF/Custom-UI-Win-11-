@@ -6,7 +6,7 @@ A native, productivity-focused Windows desktop shell inspired by Seelen UI and s
 
 ## Current feature set
 
-- **Dock:** pinned shortcuts with move-left/move-right ordering, live running-window items, native application icons, and activation/minimize/close actions for open windows.
+- **Dock:** pinned shortcuts, drag-and-drop ordering, move-left/move-right context controls, live running-window items, native application icons, and activation/minimize/close actions.
 - **Window previews:** hover a running app for a DWM live thumbnail; click the preview to focus that window.
 - **Application launcher:** cached Start Menu shortcut catalog, fuzzy app-name search, keyboard selection, and asynchronous icon loading.
 - **Top bar:** clock, date, system memory load, battery status, launcher and preferences access.
@@ -56,12 +56,12 @@ The Windows GitHub Actions workflow also publishes a Windows x64 artifact on pus
 
 Preferences are saved under the Local Application Data folder in CustomShell/settings.json.
 
-The app does not currently auto-start with Windows and does not hide the Windows taskbar.
+The app does not currently auto-start with Windows and does not hide the Windows taskbar. Pin ordering is persisted locally; drag-and-drop and context-menu movement are both available.
 
 ## Safety and remaining work
 
 Explorer and the native taskbar remain available as recovery paths. Do not replace or hide the native taskbar during this development stage.
 
-Still required before a daily-use release: real DWM window thumbnails, app pin/unpin management, richer widgets and system metrics, theming/layout customization, multi-monitor and DPI handling, AppBar/taskbar integration with rollback, installer/uninstaller, and real-hardware performance and recovery testing.
+Still required before a daily-use release: broader packaged-app discovery, richer widgets and historical system metrics, theming/layout customization, multi-monitor and DPI handling, AppBar/taskbar integration with rollback, installer/updater/uninstaller, and real-hardware performance and recovery testing.
 
 A successful CI build is not proof of runtime stability. Hardware-specific testing is still required on the target Windows laptop.
