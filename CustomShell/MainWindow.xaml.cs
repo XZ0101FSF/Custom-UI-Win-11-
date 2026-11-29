@@ -20,6 +20,8 @@ public partial class MainWindow : Window
     private LauncherWindow? _launcher;
     private readonly TopBarWindow _topBar;
     private readonly DispatcherTimer _windowTimer = new();
+    private readonly DispatcherTimer _windowEventDebounceTimer = new();
+    private readonly WindowEventHookService _windowEvents = new();
     private readonly List<GlobalHotKeyService> _hotKeys = new();
     private readonly DispatcherTimer _previewCloseTimer = new();
     private WindowPreviewWindow? _windowPreview;
@@ -45,8 +47,16 @@ public partial class MainWindow : Window
         ShellDiagnostics.Write("MainWindow: pinned apps initialized");
         ShellSettingsService.SettingsChanged += SettingsChanged;
 
-        _windowTimer.Interval = TimeSpan.FromSeconds(2);
+        _windowTimer.Interval = TimeSpan.FromSeconds(30);
         _windowTimer.Tick += (_, _) => RefreshRunningWindows();
+
+        _windowEventDebounceTimer.Interval = TimeSpan.FromMilliseconds(250);
+        _windowEventDebounceTimer.Tick += (_, _) =>
+        {
+            _windowEventDebounceTimer.Stop();
+            RefreshRunningWindows();
+        };
+        _windowEvents.WindowsChanged += WindowEvents_WindowsChanged;
 
         _previewCloseTimer.Interval = TimeSpan.FromMilliseconds(320);
         _previewCloseTimer.Tick += (_, _) => CloseWindowPreview();
@@ -80,6 +90,9 @@ public partial class MainWindow : Window
     private void Window_Closed(object? sender, EventArgs e)
     {
         _windowTimer.Stop();
+        _windowEventDebounceTimer.Stop();
+        _windowEvents.WindowsChanged -= WindowEvents_WindowsChanged;
+        _windowEvents.Dispose();
         _previewCloseTimer.Stop();
         _windowPreview?.Close();
         _windowPreview = null;
@@ -109,14 +122,31 @@ public partial class MainWindow : Window
 
         if (ShellSettingsService.Current.ShowRunningApps)
         {
+            var notificationsAvailable = _windowEvents.Start();
+            _windowTimer.Interval = notificationsAvailable
+                ? TimeSpan.FromSeconds(30)
+                : TimeSpan.FromSeconds(4);
+
             RefreshRunningWindows();
             _windowTimer.Start();
         }
         else
         {
+            _windowEvents.Stop();
+            _windowEventDebounceTimer.Stop();
             _windowTimer.Stop();
             RefreshRunningWindows();
         }
+    }
+
+    private void WindowEvents_WindowsChanged(object? sender, EventArgs e)
+    {
+        if (!IsLoaded || !ShellSettingsService.Current.ShowRunningApps)
+            return;
+
+        // Coalesce bursts (for example, an application creating several windows).
+        _windowEventDebounceTimer.Stop();
+        _windowEventDebounceTimer.Start();
     }
 
     private void RefreshPinnedApps()
