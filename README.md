@@ -12,7 +12,7 @@ A native, productivity-focused Windows desktop shell inspired by Seelen UI and s
 - **Top bar:** clock, date, system memory load, battery status, launcher and preferences access.
 - **Media island:** Windows global media-session metadata and play/pause/previous/next controls for compatible players.
 - **Calendar:** clock and monthly calendar flyout.
-- **Control Center:** Windows settings entry points, window tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and quick settings.
+- **Control Center:** Windows settings entry points, exact monitor-work-area tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and quick settings.
 - **Mission Control:** overview of visible application windows with one-click activation.
 - **System Monitor:** live CPU, memory, disk, network, and battery data with 60-second CPU/RAM sparklines; refreshes only while open.
 - **Preferences:** locally saved options for animations, running-app indicators, system status, and left/center/right dock alignment.
