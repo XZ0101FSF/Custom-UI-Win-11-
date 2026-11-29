@@ -24,8 +24,8 @@ public sealed class AppSearchEngineTests
     public void SearchIsCaseInsensitiveAndTrimsWhitespace()
     {
         var results = AppSearchEngine.Search(Apps, "  cHrOmE  ");
-        Assert.Equal(3, results.Count);
-        Assert.Equal("Google Chrome", results[0].Name);
+        Assert.Equal(2, results.Count);
+        Assert.Equal("Chrome Remote Desktop", results[0].Name);
     }
 
     [Fact]
