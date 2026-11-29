@@ -23,6 +23,9 @@ public partial class MainWindow : Window
     private readonly List<GlobalHotKeyService> _hotKeys = new();
     private readonly DispatcherTimer _previewCloseTimer = new();
     private WindowPreviewWindow? _windowPreview;
+    private PinnedAppInfo? _draggedPinnedApp;
+    private Point _pinnedDragStart;
+    private bool _ignoreNextPinnedClick;
 
     public MainWindow()
     {
@@ -370,8 +373,78 @@ public partial class MainWindow : Window
         _windowPreview?.HidePreview();
     }
 
+    private void PinnedApp_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (sender is not Button { Tag: PinnedAppInfo app } button)
+            return;
+
+        _ignoreNextPinnedClick = false;
+        _draggedPinnedApp = app;
+        _pinnedDragStart = e.GetPosition(button);
+    }
+
+    private void PinnedApp_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed ||
+            _draggedPinnedApp is null ||
+            sender is not Button button)
+            return;
+
+        var current = e.GetPosition(button);
+        var movedEnough =
+            Math.Abs(current.X - _pinnedDragStart.X) >= SystemParameters.MinimumHorizontalDragDistance ||
+            Math.Abs(current.Y - _pinnedDragStart.Y) >= SystemParameters.MinimumVerticalDragDistance;
+
+        if (!movedEnough)
+            return;
+
+        var app = _draggedPinnedApp;
+        _draggedPinnedApp = null;
+        _ignoreNextPinnedClick = true;
+        _ = DragDrop.DoDragDrop(button, app, DragDropEffects.Move);
+    }
+
+    private void PinnedApp_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(typeof(PinnedAppInfo))
+            ? DragDropEffects.Move
+            : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void PinnedApp_Drop(object sender, DragEventArgs e)
+    {
+        if (sender is not Button { Tag: PinnedAppInfo target } targetButton ||
+            e.Data.GetData(typeof(PinnedAppInfo)) is not PinnedAppInfo dragged)
+            return;
+
+        var pins = ShellSettingsService.Current.PinnedApps.Select(CopyPinnedApp).ToList();
+        var sourceIndex = pins.FindIndex(pin =>
+            string.Equals(pin.Target, dragged.Target, StringComparison.OrdinalIgnoreCase));
+        var targetIndex = pins.FindIndex(pin =>
+            string.Equals(pin.Target, target.Target, StringComparison.OrdinalIgnoreCase));
+
+        if (sourceIndex < 0 || targetIndex < 0 || sourceIndex == targetIndex)
+            return;
+
+        var dropAfterTarget = e.GetPosition(targetButton).X >= targetButton.ActualWidth / 2;
+        var destinationIndex = targetIndex + (dropAfterTarget ? 1 : 0);
+        if (sourceIndex < destinationIndex)
+            destinationIndex--;
+
+        destinationIndex = Math.Clamp(destinationIndex, 0, pins.Count - 1);
+        if (ListOrderService.Move(pins, sourceIndex, destinationIndex - sourceIndex))
+            SavePinnedApps(pins);
+    }
+
     private void LaunchPinnedApp(object sender, RoutedEventArgs e)
     {
+        if (_ignoreNextPinnedClick)
+        {
+            _ignoreNextPinnedClick = false;
+            return;
+        }
+
         if (sender is not FrameworkElement { Tag: PinnedAppInfo app })
             return;
 
