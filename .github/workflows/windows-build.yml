@@ -29,6 +29,9 @@ jobs:
       - name: Restore
         run: dotnet restore CustomShell/CustomShell.csproj
 
+      - name: Test launcher search logic
+        run: dotnet test CustomShell.Tests/CustomShell.Tests.csproj --configuration Release
+
       - name: Build (Release)
         run: dotnet build CustomShell/CustomShell.csproj --configuration Release --no-restore
 
