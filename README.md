@@ -14,7 +14,7 @@ A native, productivity-focused Windows desktop shell inspired by Seelen UI and s
 - **Calendar:** clock and monthly calendar flyout.
 - **Control Center:** Windows settings entry points, window tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and quick settings.
 - **Mission Control:** overview of visible application windows with one-click activation.
-- **Preferences:** locally saved options for animations, running-app indicators, and system status.
+- **Preferences:** locally saved options for animations, running-app indicators, system status, and left/center/right dock alignment.
 - **Motion:** short, event-driven entrance animations; no continuous decorative animation loop.
 
 Some actions open the corresponding native Windows experience. These controls do not bypass Windows permission prompts or attempt unsupported system-level toggles.
@@ -56,12 +56,26 @@ The Windows GitHub Actions workflow publishes a self-contained Windows x64 porta
 
 Preferences are saved under the Local Application Data folder in CustomShell/settings.json.
 
-The app does not currently auto-start with Windows and does not hide the Windows taskbar. Pin ordering is persisted locally; drag-and-drop and context-menu movement are both available.
+The app does not currently auto-start with Windows and does not hide the Windows taskbar. Pin ordering and dock alignment are persisted locally; drag-and-drop and context-menu movement are both available.
+
+## Install and uninstall
+
+The release package includes `Install-CustomShell.ps1` and `Uninstall-CustomShell.ps1`. Extract the complete ZIP, open PowerShell in that folder, and run:
+
+    .\Install-CustomShell.ps1
+
+The installer copies the self-contained executable into your current user's Programs folder and creates a Start Menu shortcut. It does not require administrator rights, add an auto-start entry, or replace the Windows taskbar.
+
+To remove it, run the copied `Uninstall-CustomShell.ps1` from the installation folder. User preferences and diagnostic logs are preserved by default. To remove those too, run:
+
+    .\Uninstall-CustomShell.ps1 -RemoveUserSettings
+
+Close Custom Shell before uninstalling.
 
 ## Safety and remaining work
 
 Explorer and the native taskbar remain available as recovery paths. Do not replace or hide the native taskbar during this development stage.
 
-Still required before a daily-use release: broader packaged-app discovery, richer widgets and historical system metrics, theming/layout customization, multi-monitor and DPI handling, AppBar/taskbar integration with rollback, installer/updater/uninstaller, and real-hardware performance and recovery testing.
+Still required before a daily-use release: broader packaged-app discovery, richer widgets and historical system metrics, theming/layout customization, full multi-monitor and DPI handling, AppBar/taskbar integration with rollback, an updater, and real-hardware performance and recovery testing.
 
 A successful CI build is not proof of runtime stability. Hardware-specific testing is still required on the target Windows laptop.
