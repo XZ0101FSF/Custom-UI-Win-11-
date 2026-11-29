@@ -654,6 +654,7 @@ public partial class MainWindow : Window
 
     private void RunningWindow_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
+        DockItem_MouseEnter(sender, e);
         if (sender is not FrameworkElement { Tag: IntPtr handle } button || handle == IntPtr.Zero)
             return;
 
@@ -675,8 +676,11 @@ public partial class MainWindow : Window
         preview.Present(handle, window.Title, buttonCenter);
     }
 
-    private void RunningWindow_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) =>
+    private void RunningWindow_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        DockItem_MouseLeave(sender, e);
         ScheduleWindowPreviewClose();
+    }
 
     private WindowPreviewWindow GetWindowPreview()
     {
