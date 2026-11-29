@@ -37,6 +37,7 @@ public partial class SettingsWindow : Window
         AnimationsCheck.IsChecked = settings.AnimationsEnabled;
         RunningAppsCheck.IsChecked = settings.ShowRunningApps;
         SystemStatusCheck.IsChecked = settings.ShowSystemStatus;
+        AutoHideDockCheck.IsChecked = settings.AutoHideDock;
         DockAlignmentCombo.SelectedItem = settings.DockAlignment;
     }
 
@@ -50,6 +51,7 @@ public partial class SettingsWindow : Window
             AnimationsEnabled = AnimationsCheck.IsChecked == true,
             ShowRunningApps = RunningAppsCheck.IsChecked == true,
             ShowSystemStatus = SystemStatusCheck.IsChecked == true,
+            AutoHideDock = AutoHideDockCheck.IsChecked == true,
             DockAlignment = DockAlignmentCombo.SelectedItem is DockAlignmentOption alignment
                 ? alignment
                 : current.DockAlignment,
