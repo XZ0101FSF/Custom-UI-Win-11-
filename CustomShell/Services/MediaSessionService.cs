@@ -19,7 +19,7 @@ public sealed class MediaSessionService
 
     public async Task<MediaSessionSnapshot?> GetCurrentSnapshotAsync()
     {
-        var manager = await GetManagerAsync().ConfigureAwait(false);
+        var manager = await GetManagerAsync();
         if (manager is null)
             return null;
 
@@ -27,7 +27,7 @@ public sealed class MediaSessionService
         if (session is null)
             return null;
 
-        var properties = await session.TryGetMediaPropertiesAsync().AsTask().ConfigureAwait(false);
+        var properties = await session.TryGetMediaPropertiesAsync();
         var playback = session.GetPlaybackInfo();
         var title = string.IsNullOrWhiteSpace(properties.Title)
             ? "Unknown track"
