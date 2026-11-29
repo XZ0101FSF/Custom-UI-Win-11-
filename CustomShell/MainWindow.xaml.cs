@@ -17,7 +17,7 @@ public partial class MainWindow : Window
     private readonly WindowCatalogService _windowCatalog = new();
     private readonly ObservableCollection<PinnedAppInfo> _pinnedApps = new();
     private readonly ObservableCollection<DesktopWindow> _runningWindows = new();
-    private readonly LauncherWindow _launcher;
+    private LauncherWindow? _launcher;
     private readonly TopBarWindow _topBar;
     private readonly DispatcherTimer _windowTimer = new();
     private readonly List<GlobalHotKeyService> _hotKeys = new();
@@ -33,14 +33,10 @@ public partial class MainWindow : Window
         InitializeComponent();
         ShellDiagnostics.Write("MainWindow: XAML initialized");
 
-        ShellDiagnostics.Write("MainWindow: creating launcher window");
-        _launcher = new LauncherWindow(_catalog);
-        ShellDiagnostics.Write("MainWindow: launcher window created");
-        _launcher.PinRequested += PinAppToDock;
-        ShellDiagnostics.Write("MainWindow: creating top bar and child panels");
-        _topBar = new TopBarWindow(_catalog);
-        ShellDiagnostics.Write("MainWindow: top bar and child panels created");
-        _topBar.SetLauncher(_launcher);
+        ShellDiagnostics.Write("MainWindow: creating top bar");
+        _topBar = new TopBarWindow();
+        ShellDiagnostics.Write("MainWindow: top bar created");
+        _topBar.SetLauncher(GetLauncher);
 
         PinnedApps.ItemsSource = _pinnedApps;
         RunningApps.ItemsSource = _runningWindows;
@@ -55,8 +51,7 @@ public partial class MainWindow : Window
         _previewCloseTimer.Interval = TimeSpan.FromMilliseconds(320);
         _previewCloseTimer.Tick += (_, _) => CloseWindowPreview();
 
-        // Build the shortcut catalogue away from the UI thread; it is cached for the session.
-        _ = _catalog.LoadAsync();
+        // The launcher and Start Menu catalogue are created only when first requested.
         ShellDiagnostics.Write("MainWindow: constructor completed");
     }
 
@@ -89,11 +84,16 @@ public partial class MainWindow : Window
         _windowPreview?.Close();
         _windowPreview = null;
         ShellSettingsService.SettingsChanged -= SettingsChanged;
-        _launcher.PinRequested -= PinAppToDock;
+        if (_launcher is not null)
+        {
+            _launcher.PinRequested -= PinAppToDock;
+            _launcher.Close();
+            _launcher = null;
+        }
+
         foreach (var hotKey in _hotKeys)
             hotKey.Dispose();
         _topBar.Close();
-        _launcher.Close();
     }
 
     private void SettingsChanged(object? sender, EventArgs e)
@@ -480,8 +480,18 @@ public partial class MainWindow : Window
         }
     }
 
+    private LauncherWindow GetLauncher()
+    {
+        if (_launcher is not null)
+            return _launcher;
+
+        _launcher = new LauncherWindow(_catalog);
+        _launcher.PinRequested += PinAppToDock;
+        return _launcher;
+    }
+
     private void OpenLauncher(object sender, RoutedEventArgs e) => OpenLauncherWindow();
-    private void OpenLauncherWindow() => _launcher.Present();
+    private void OpenLauncherWindow() => GetLauncher().Present();
 
     private static void Launch(string fileName, string? arguments = null)
     {
