@@ -83,15 +83,25 @@ public partial class TopBarWindow : Window
 
     private void OpenPreferences_Click(object sender, RoutedEventArgs e) => _settings.Present();
 
-    private void OpenLauncher_Click(object sender, RoutedEventArgs e) => _launcher?.Present();
-
-    private void ToggleMedia_Click(object sender, RoutedEventArgs e)
+    public void ToggleMediaPanel()
     {
         if (_mediaPopup.IsVisible)
             _mediaPopup.Hide();
         else
             _mediaPopup.Present();
     }
+
+    public void ToggleControlCenterPanel()
+    {
+        if (_controlCenter.IsVisible)
+            _controlCenter.Hide();
+        else
+            _controlCenter.Present();
+    }
+
+    private void OpenLauncher_Click(object sender, RoutedEventArgs e) => _launcher?.Present();
+
+    private void ToggleMedia_Click(object sender, RoutedEventArgs e) => ToggleMediaPanel();
 
     private void OpenNotifications_Click(object sender, RoutedEventArgs e)
     {
@@ -100,11 +110,5 @@ public partial class TopBarWindow : Window
 
     private void ToggleCalendar_Click(object sender, RoutedEventArgs e) => _calendar.Present();
 
-    private void ToggleControlCenter_Click(object sender, RoutedEventArgs e)
-    {
-        if (_controlCenter.IsVisible)
-            _controlCenter.Hide();
-        else
-            _controlCenter.Present();
-    }
+    private void ToggleControlCenter_Click(object sender, RoutedEventArgs e) => ToggleControlCenterPanel();
 }
