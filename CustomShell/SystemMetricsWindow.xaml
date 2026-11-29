@@ -1,7 +1,7 @@
 <Window x:Class="CustomShell.SystemMetricsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="470" Height="360"
+        Width="470" Height="460"
         WindowStyle="None" ResizeMode="NoResize"
         AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True"
@@ -28,14 +28,26 @@
                     <StackPanel>
                         <TextBlock Text="CPU" FontSize="9" FontWeight="Bold" Foreground="#92A2B7"/>
                         <TextBlock x:Name="CpuValue" Text="Sampling..." FontSize="22" FontWeight="SemiBold" Foreground="#F2F6FC" Margin="0,5,0,0"/>
-                        <TextBlock Text="Total system usage" FontSize="9" Foreground="#8593A6"/>
+                        <TextBlock Text="CPU load · last 60 seconds" FontSize="9" Foreground="#8593A6"/>
+                        <Viewbox Height="26" Margin="0,5,0,0" Stretch="Fill">
+                            <Canvas Width="100" Height="24">
+                                <Polyline x:Name="CpuGraph" Points="0,24 100,24" Stroke="#70C8FF"
+                                          StrokeThickness="1.8" StrokeLineJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
                     </StackPanel>
                 </Border>
                 <Border Background="#273240" CornerRadius="13" Margin="4" Padding="13">
                     <StackPanel>
                         <TextBlock Text="MEMORY" FontSize="9" FontWeight="Bold" Foreground="#92A2B7"/>
                         <TextBlock x:Name="MemoryValue" Text="--" FontSize="22" FontWeight="SemiBold" Foreground="#F2F6FC" Margin="0,5,0,0"/>
-                        <TextBlock Text="Total system memory load" FontSize="9" Foreground="#8593A6"/>
+                        <TextBlock Text="Memory load · last 60 seconds" FontSize="9" Foreground="#8593A6"/>
+                        <Viewbox Height="26" Margin="0,5,0,0" Stretch="Fill">
+                            <Canvas Width="100" Height="24">
+                                <Polyline x:Name="MemoryGraph" Points="0,24 100,24" Stroke="#8DD8A9"
+                                          StrokeThickness="1.8" StrokeLineJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
                     </StackPanel>
                 </Border>
                 <Border Background="#273240" CornerRadius="13" Margin="4" Padding="13">
