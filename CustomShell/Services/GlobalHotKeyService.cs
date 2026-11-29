@@ -8,6 +8,7 @@ public sealed class GlobalHotKeyService : IDisposable
     private const int WmHotKey = 0x0312;
     public const uint ModAlt = 0x0001;
     public const uint ModControl = 0x0002;
+    private const uint ModNoRepeat = 0x4000;
 
     private readonly HwndSource _source;
     private readonly Action _callback;
@@ -25,7 +26,7 @@ public sealed class GlobalHotKeyService : IDisposable
             ?? throw new InvalidOperationException("Unable to attach the global hotkey to the main window.");
 
         _source.AddHook(WindowProc);
-        _registered = RegisterHotKey(windowHandle, hotKeyId, modifiers, virtualKey);
+        _registered = RegisterHotKey(windowHandle, hotKeyId, modifiers | ModNoRepeat, virtualKey);
     }
 
     public bool IsRegistered => _registered;
