@@ -7,8 +7,11 @@ namespace CustomShell;
 public partial class TopBarWindow : Window
 {
     private readonly SystemStatusService _status = new();
+    private readonly MediaSessionService _media = new();
     private readonly DispatcherTimer _clockTimer = new();
     private readonly DispatcherTimer _systemTimer = new();
+    private readonly DispatcherTimer _mediaRefreshDebounceTimer = new();
+    private bool _refreshingMediaIsland;
     private MediaPopupWindow? _mediaPopup;
     private ControlCenterWindow? _controlCenter;
     private CalendarWindow? _calendar;
@@ -27,6 +30,10 @@ public partial class TopBarWindow : Window
 
         _systemTimer.Interval = TimeSpan.FromSeconds(15);
         _systemTimer.Tick += (_, _) => UpdateSystemStatus();
+
+        _mediaRefreshDebounceTimer.Interval = TimeSpan.FromMilliseconds(300);
+        _mediaRefreshDebounceTimer.Tick += MediaRefreshDebounceTimer_Tick;
+        _media.SnapshotInvalidated += Media_SnapshotInvalidated;
     }
 
     public void SetLauncher(Func<LauncherWindow> getLauncher) => _getLauncher = getLauncher;
@@ -46,6 +53,7 @@ public partial class TopBarWindow : Window
         _clockTimer.Start();
         ShellSettingsService.SettingsChanged += SettingsChanged;
         UpdateStatusVisibility();
+        _ = StartMediaMonitoringAsync();
         ShellDiagnostics.Write("TopBar: Loaded event completed");
     }
 
@@ -53,12 +61,87 @@ public partial class TopBarWindow : Window
     {
         _clockTimer.Stop();
         _systemTimer.Stop();
+        _mediaRefreshDebounceTimer.Stop();
+        _media.SnapshotInvalidated -= Media_SnapshotInvalidated;
+        _media.StopMonitoring();
         _mediaPopup?.Close();
         _controlCenter?.Close();
         _calendar?.Close();
         _settings?.Close();
         _missionControl?.Close();
         ShellSettingsService.SettingsChanged -= SettingsChanged;
+    }
+
+    private async Task StartMediaMonitoringAsync()
+    {
+        await _media.StartMonitoringAsync();
+        await RefreshMediaIslandAsync();
+    }
+
+    private void Media_SnapshotInvalidated(object? sender, EventArgs e)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.BeginInvoke(new Action(ScheduleMediaIslandRefresh));
+            return;
+        }
+
+        ScheduleMediaIslandRefresh();
+    }
+
+    private void ScheduleMediaIslandRefresh()
+    {
+        _mediaRefreshDebounceTimer.Stop();
+        _mediaRefreshDebounceTimer.Start();
+    }
+
+    private async void MediaRefreshDebounceTimer_Tick(object? sender, EventArgs e)
+    {
+        _mediaRefreshDebounceTimer.Stop();
+        await RefreshMediaIslandAsync();
+    }
+
+    private async Task RefreshMediaIslandAsync()
+    {
+        if (_refreshingMediaIsland || !IsLoaded)
+            return;
+
+        _refreshingMediaIsland = true;
+        try
+        {
+            var snapshot = await _media.GetCurrentSnapshotAsync();
+            if (!IsLoaded)
+                return;
+
+            var label = MediaIslandTextFormatter.Format(snapshot);
+            MediaTrackText.Text = label;
+            MediaTrackText.ToolTip = label;
+            MediaOpenButton.ToolTip = snapshot is null
+                ? "Nothing playing · Open media controls"
+                : $"{label} · {(snapshot.IsPlaying ? "Playing" : "Paused")} · Open media controls";
+
+            MediaPlayGlyph.Text = snapshot?.IsPlaying == true ? "Ⅱ" : "▶";
+            MediaPlayButton.IsEnabled = snapshot is not null;
+        }
+        catch
+        {
+            MediaTrackText.Text = "Media unavailable";
+            MediaTrackText.ToolTip = "Windows media controls are unavailable";
+            MediaPlayButton.IsEnabled = false;
+        }
+        finally
+        {
+            _refreshingMediaIsland = false;
+        }
+    }
+
+    private async void MediaPlayPause_Click(object sender, RoutedEventArgs e)
+    {
+        if (!MediaPlayButton.IsEnabled)
+            return;
+
+        await _media.TogglePlaybackAsync();
+        await RefreshMediaIslandAsync();
     }
 
     private void UpdateClock()
@@ -116,7 +199,7 @@ public partial class TopBarWindow : Window
 
     public void ToggleMediaPanel()
     {
-        var panel = _mediaPopup ??= new MediaPopupWindow();
+        var panel = _mediaPopup ??= new MediaPopupWindow(_media);
         if (panel.IsVisible)
             panel.Hide();
         else
