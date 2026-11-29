@@ -10,6 +10,7 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         DockAlignmentCombo.ItemsSource = Enum.GetValues<DockAlignmentOption>();
+        AccentColorCombo.ItemsSource = new[] { "#9CCBFF", "#7DE2D1", "#C4A7FF", "#FFB86B", "#FF8FA3", "#F4F7FC" };
         LoadValues();
     }
 
@@ -48,6 +49,13 @@ public partial class SettingsWindow : Window
         NotificationsCheck.IsChecked = s.ShowNotificationsButton;
         ControlCenterCheck.IsChecked = s.ShowControlCenterButton;
         AutoHideDockCheck.IsChecked = s.AutoHideDock;
+        LaunchAtStartupCheck.IsChecked = s.LaunchAtStartup;
+        DockMagnificationCheck.IsChecked = s.ShowDockMagnification;
+        DockIconSizeSlider.Value = s.DockIconSize;
+        DockCornerRadiusSlider.Value = s.DockCornerRadius;
+        DockMagnificationSlider.Value = s.DockMagnificationScale;
+        DockSpacingSlider.Value = s.DockItemSpacing;
+        AccentColorCombo.SelectedItem = s.AccentColor;
         DockAlignmentCombo.SelectedItem = s.DockAlignment;
         DockScaleSlider.Value = s.DockScale;
         TopBarScaleSlider.Value = s.TopBarScale;
@@ -79,6 +87,13 @@ public partial class SettingsWindow : Window
             ShowNotificationsButton = NotificationsCheck.IsChecked == true,
             ShowControlCenterButton = ControlCenterCheck.IsChecked == true,
             AutoHideDock = AutoHideDockCheck.IsChecked == true,
+            LaunchAtStartup = LaunchAtStartupCheck.IsChecked == true,
+            ShowDockMagnification = DockMagnificationCheck.IsChecked == true,
+            DockIconSize = Math.Clamp(DockIconSizeSlider.Value, 24, 52),
+            DockCornerRadius = Math.Clamp(DockCornerRadiusSlider.Value, 10, 36),
+            DockMagnificationScale = Math.Clamp(DockMagnificationSlider.Value, 1.05, 1.5),
+            DockItemSpacing = Math.Clamp(DockSpacingSlider.Value, 0, 12),
+            AccentColor = AccentColorCombo.SelectedItem as string ?? "#9CCBFF",
             DockAlignment = DockAlignmentCombo.SelectedItem is DockAlignmentOption alignment ? alignment : current.DockAlignment,
             DockScale = Math.Clamp(DockScaleSlider.Value, 0.8, 1.3),
             TopBarScale = Math.Clamp(TopBarScaleSlider.Value, 0.8, 1.25),
