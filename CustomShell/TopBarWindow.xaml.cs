@@ -1,3 +1,4 @@
+using Point = System.Windows.Point;
 using System.Windows;
 using System.Windows.Threading;
 using CustomShell.Services;
@@ -205,10 +206,9 @@ public partial class TopBarWindow : Window
     private void UpdateStatusVisibility()
     {
         var enabled = ShellSettingsService.Current.ShowSystemStatus;
-        var visible = enabled ? Visibility.Visible : Visibility.Collapsed;
-        CpuText.Visibility = visible && ShellSettingsService.Current.ShowCpu ? Visibility.Visible : Visibility.Collapsed;
-        MemoryText.Visibility = visible && ShellSettingsService.Current.ShowMemory ? Visibility.Visible : Visibility.Collapsed;
-        BatteryText.Visibility = visible && ShellSettingsService.Current.ShowBattery ? Visibility.Visible : Visibility.Collapsed;
+        CpuText.Visibility = enabled && ShellSettingsService.Current.ShowCpu ? Visibility.Visible : Visibility.Collapsed;
+        MemoryText.Visibility = enabled && ShellSettingsService.Current.ShowMemory ? Visibility.Visible : Visibility.Collapsed;
+        BatteryText.Visibility = enabled && ShellSettingsService.Current.ShowBattery ? Visibility.Visible : Visibility.Collapsed;
 
         if (!IsLoaded)
             return;
