@@ -28,28 +28,8 @@ public sealed class AppCatalogService
             return _loadTask ??= Task.Run(() => LoadCore(cancellationToken), cancellationToken);
     }
 
-    public IReadOnlyList<LaunchableApp> Search(string? query, int limit = 40)
-    {
-        var apps = Apps;
-        if (string.IsNullOrWhiteSpace(query))
-            return apps.Take(limit).ToArray();
-
-        var term = query.Trim();
-        return apps
-            .Select(app => new
-            {
-                App = app,
-                Score = app.Name.StartsWith(term, StringComparison.OrdinalIgnoreCase) ? 0 :
-                    app.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ? 1 :
-                    app.Group.Contains(term, StringComparison.OrdinalIgnoreCase) ? 2 : 99
-            })
-            .Where(item => item.Score < 99)
-            .OrderBy(item => item.Score)
-            .ThenBy(item => item.App.Name, StringComparer.OrdinalIgnoreCase)
-            .Take(limit)
-            .Select(item => item.App)
-            .ToArray();
-    }
+    public IReadOnlyList<LaunchableApp> Search(string? query, int limit = 40) =>
+        AppSearchEngine.Search(Apps, query, limit);
 
     private void LoadCore(CancellationToken cancellationToken)
     {
