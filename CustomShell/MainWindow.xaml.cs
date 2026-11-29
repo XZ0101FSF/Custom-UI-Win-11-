@@ -261,12 +261,8 @@ public partial class MainWindow : Window
             : 0;
         var desiredWidth = 150 + _pinnedApps.Count * 78 + runningWidth;
         Width = Math.Min(Math.Max(600, desiredWidth), Math.Max(600, workArea.Width - 32));
-        Left = ShellSettingsService.Current.DockAlignment switch
-        {
-            DockAlignmentOption.Left => workArea.Left + 16,
-            DockAlignmentOption.Right => workArea.Right - Width - 16,
-            _ => workArea.Left + (workArea.Width - Width) / 2
-        };
+        Left = DockPlacementService.CalculateLeft(
+            workArea.Left, workArea.Width, Width, ShellSettingsService.Current.DockAlignment);
         Top = workArea.Bottom - Height - 12;
     }
 
