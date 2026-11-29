@@ -3,11 +3,12 @@
 This checklist is mandatory before calling any build ready for daily use.
 
 ## Automated gates
-- [ ] Windows x64 Release build succeeds on a clean GitHub Actions runner.
+- [ ] Current branch Windows x64 Release build succeeds on a clean GitHub Actions runner.
+- [ ] Current branch unit tests pass.
 - [ ] Publish completes and produces a downloadable artifact.
-- [ ] No unhandled build warnings are introduced without review.
-- [ ] Unit tests cover pure logic (settings, command parsing, app catalog, layout calculations).
+- [ ] No unexplained compiler warnings or errors.
 - [ ] Static checks and dependency review pass.
+- [ ] Package output and required .NET Desktop Runtime are documented.
 
 ## Runtime gates on real Windows hardware
 - [ ] Cold start, repeated start, clean exit, and restart.
@@ -17,8 +18,8 @@ This checklist is mandatory before calling any build ready for daily use.
 - [ ] Sleep/resume, lock/unlock, user sign-out/sign-in.
 - [ ] App launch, activation, minimize/restore, close, and preview behavior.
 - [ ] Keyboard navigation, focus order, shortcut conflicts, and accessibility labels.
-- [ ] Media session changes, play/pause, track changes, and missing media-session behavior.
-- [ ] Notification and quick-settings interactions fail safely when Windows APIs are unavailable.
+- [ ] Media session changes, play/pause, track changes, missing sessions, and incompatible players.
+- [ ] Calendar, settings, clipboard, widgets, and notification shortcuts work without stealing focus unexpectedly.
 - [ ] Animation remains smooth under CPU and memory pressure.
 - [ ] No runaway polling, timers, event subscriptions, or background processes.
 - [ ] Settings persist, reset, and recover from malformed configuration.
@@ -27,12 +28,12 @@ This checklist is mandatory before calling any build ready for daily use.
 ## Performance measurements
 Measure on the target laptop after startup and after 15 minutes idle:
 - Private working set and total process memory
-- Idle CPU and CPU during animations
+- Idle CPU and CPU during launcher, media, and window animations
 - Startup time
 - UI responsiveness while launching apps and switching windows
 - Battery impact where measurable
 
-Record the Windows version, display configuration, power mode, and test conditions. Compare against the same machine with the custom shell closed.
+Record the Windows version, display configuration, power mode, and test conditions. Compare against the same machine with the custom shell closed and with the original Windows taskbar enabled.
 
 ## Release policy
 A successful CI build is not proof of runtime stability. Do not hide or replace the Windows taskbar, enable automatic startup by default, or label the app production-ready until the real-hardware gates above have been completed. Any failed critical gate blocks release.
