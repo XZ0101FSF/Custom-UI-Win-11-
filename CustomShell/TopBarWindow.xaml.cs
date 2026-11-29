@@ -1,0 +1,71 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Threading;
+using CustomShell.Services;
+
+namespace CustomShell;
+
+public partial class TopBarWindow : Window
+{
+    private readonly AppCatalogService _catalog;
+    private readonly SystemStatusService _status = new();
+    private readonly DispatcherTimer _clockTimer = new();
+    private readonly DispatcherTimer _systemTimer = new();
+    private LauncherWindow? _launcher;
+
+    public TopBarWindow(AppCatalogService catalog)
+    {
+        InitializeComponent();
+        _catalog = catalog;
+
+        _clockTimer.Interval = TimeSpan.FromSeconds(1);
+        _clockTimer.Tick += (_, _) => UpdateClock();
+
+        _systemTimer.Interval = TimeSpan.FromSeconds(15);
+        _systemTimer.Tick += (_, _) => UpdateSystemStatus();
+    }
+
+    public void SetLauncher(LauncherWindow launcher) => _launcher = launcher;
+
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        var workArea = SystemParameters.WorkArea;
+        Left = workArea.Left;
+        Top = workArea.Top;
+        Width = workArea.Width;
+        UpdateClock();
+        UpdateSystemStatus();
+        _clockTimer.Start();
+        _systemTimer.Start();
+    }
+
+    private void Window_Closed(object? sender, EventArgs e)
+    {
+        _clockTimer.Stop();
+        _systemTimer.Stop();
+    }
+
+    private void UpdateClock()
+    {
+        var now = DateTime.Now;
+        ClockText.Text = now.ToString("h:mm tt");
+        DateText.Text = now.ToString("ddd, MMM d");
+    }
+
+    private void UpdateSystemStatus()
+    {
+        var battery = _status.GetBattery();
+        BatteryText.Text = battery.BatteryPercent is int percent
+            ? $"Power {percent}%{(battery.OnAcPower ? " · AC" : string.Empty)}"
+            : battery.OnAcPower ? "AC power" : "Power --";
+
+        var memory = _status.GetMemoryLoadPercent();
+        MemoryText.Text = memory is int load ? $"RAM {load}%" : "RAM --";
+    }
+
+    private void OpenLauncher_Click(object sender, RoutedEventArgs e)
+    {
+        if (_launcher is not null)
+            _launcher.Present();
+    }
+}
