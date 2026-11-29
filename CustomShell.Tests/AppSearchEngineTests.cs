@@ -1,5 +1,6 @@
 using CustomShell.Models;
 using CustomShell.Services;
+using Xunit;
 
 namespace CustomShell.Tests;
 
