@@ -21,7 +21,10 @@ public partial class LauncherWindow : Window
     {
         RefreshResults();
         SearchBox.Clear();
+        var shouldAnimate = !IsVisible;
         Show();
+        if (shouldAnimate)
+            WindowAnimationService.PopIn(this);
         WindowState = WindowState.Normal;
         Activate();
         SearchBox.Focus();
