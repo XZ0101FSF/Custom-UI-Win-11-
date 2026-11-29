@@ -9,6 +9,7 @@ public partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
+        DockAlignmentCombo.ItemsSource = Enum.GetValues<DockAlignmentOption>();
         LoadValues();
     }
 
@@ -36,6 +37,7 @@ public partial class SettingsWindow : Window
         AnimationsCheck.IsChecked = settings.AnimationsEnabled;
         RunningAppsCheck.IsChecked = settings.ShowRunningApps;
         SystemStatusCheck.IsChecked = settings.ShowSystemStatus;
+        DockAlignmentCombo.SelectedItem = settings.DockAlignment;
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => Hide();
@@ -48,6 +50,9 @@ public partial class SettingsWindow : Window
             AnimationsEnabled = AnimationsCheck.IsChecked == true,
             ShowRunningApps = RunningAppsCheck.IsChecked == true,
             ShowSystemStatus = SystemStatusCheck.IsChecked == true,
+            DockAlignment = DockAlignmentCombo.SelectedItem is DockAlignmentOption alignment
+                ? alignment
+                : current.DockAlignment,
             PinnedApps = current.PinnedApps
         };
 
