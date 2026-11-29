@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using System.Windows.Interop;
 using CustomShell.Models;
@@ -10,8 +11,10 @@ namespace CustomShell;
 
 public partial class MainWindow : Window
 {
+    private const int MaxPinnedApps = 8;
     private readonly AppCatalogService _catalog = new();
     private readonly WindowCatalogService _windowCatalog = new();
+    private readonly ObservableCollection<PinnedAppInfo> _pinnedApps = new();
     private readonly ObservableCollection<DesktopWindow> _runningWindows = new();
     private readonly LauncherWindow _launcher;
     private readonly TopBarWindow _topBar;
@@ -23,9 +26,14 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         _launcher = new LauncherWindow(_catalog);
+        _launcher.PinRequested += PinAppToDock;
         _topBar = new TopBarWindow(_catalog);
         _topBar.SetLauncher(_launcher);
+
+        PinnedApps.ItemsSource = _pinnedApps;
         RunningApps.ItemsSource = _runningWindows;
+        RefreshPinnedApps();
+        ShellSettingsService.SettingsChanged += SettingsChanged;
 
         _windowTimer.Interval = TimeSpan.FromSeconds(2);
         _windowTimer.Tick += (_, _) => RefreshRunningWindows();
@@ -37,10 +45,7 @@ public partial class MainWindow : Window
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         WindowAnimationService.PopIn(this, 0.98, 220);
-        var workArea = SystemParameters.WorkArea;
-        Width = Math.Min(880, Math.Max(600, workArea.Width - 32));
-        Left = workArea.Left + (workArea.Width - Width) / 2;
-        Top = workArea.Bottom - Height - 12;
+        ResizeDock();
 
         _topBar.Show();
         RefreshRunningWindows();
@@ -56,10 +61,111 @@ public partial class MainWindow : Window
     private void Window_Closed(object? sender, EventArgs e)
     {
         _windowTimer.Stop();
+        ShellSettingsService.SettingsChanged -= SettingsChanged;
+        _launcher.PinRequested -= PinAppToDock;
         foreach (var hotKey in _hotKeys)
             hotKey.Dispose();
         _topBar.Close();
         _launcher.Close();
+    }
+
+    private void SettingsChanged(object? sender, EventArgs e) => RefreshPinnedApps();
+
+    private void RefreshPinnedApps()
+    {
+        _pinnedApps.Clear();
+        foreach (var app in ShellSettingsService.Current.PinnedApps.Take(MaxPinnedApps))
+            _pinnedApps.Add(app);
+
+        ResizeDock();
+        _ = LoadPinnedIconsAsync(_pinnedApps.ToArray());
+    }
+
+    private async Task LoadPinnedIconsAsync(IReadOnlyList<PinnedAppInfo> apps)
+    {
+        foreach (var app in apps)
+        {
+            if (app.Icon is not null || string.IsNullOrWhiteSpace(app.IconPath))
+                continue;
+
+            var icon = await Task.Run(() => ShellIconService.GetIcon(app.IconPath));
+            if (icon is not null)
+                app.Icon = icon;
+        }
+
+        if (IsLoaded)
+            PinnedApps.Items.Refresh();
+    }
+
+    private void PinAppToDock(LaunchableApp app)
+    {
+        var current = ShellSettingsService.Current;
+        if (current.PinnedApps.Any(pin =>
+                string.Equals(pin.Target, app.ShortcutPath, StringComparison.OrdinalIgnoreCase)))
+            return;
+
+        if (current.PinnedApps.Count >= MaxPinnedApps)
+        {
+            MessageBox.Show(this, $"The dock currently supports up to {MaxPinnedApps} pinned apps.",
+                "Custom Shell", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var pins = current.PinnedApps.Select(CopyPinnedApp).ToList();
+        pins.Add(new PinnedAppInfo
+        {
+            Name = app.Name,
+            Target = app.ShortcutPath,
+            IconPath = app.ShortcutPath
+        });
+
+        SavePinnedApps(pins);
+    }
+
+    private void UnpinPinnedApp(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: PinnedAppInfo app })
+            return;
+
+        var pins = ShellSettingsService.Current.PinnedApps
+            .Where(pin => !string.Equals(pin.Target, app.Target, StringComparison.OrdinalIgnoreCase))
+            .Select(CopyPinnedApp)
+            .ToList();
+
+        SavePinnedApps(pins);
+    }
+
+    private static PinnedAppInfo CopyPinnedApp(PinnedAppInfo app) => new()
+    {
+        Name = app.Name,
+        Target = app.Target,
+        Arguments = app.Arguments,
+        IconPath = app.IconPath,
+        Glyph = app.Glyph
+    };
+
+    private static void SavePinnedApps(List<PinnedAppInfo> pins)
+    {
+        var current = ShellSettingsService.Current;
+        ShellSettingsService.Save(new ShellSettings
+        {
+            AnimationsEnabled = current.AnimationsEnabled,
+            ShowRunningApps = current.ShowRunningApps,
+            ShowSystemStatus = current.ShowSystemStatus,
+            PinnedApps = pins
+        });
+    }
+
+    private void ResizeDock()
+    {
+        var workArea = SystemParameters.WorkArea;
+        var runningWidth = ShellSettingsService.Current.ShowRunningApps
+            ? _runningWindows.Count * 60 + (_runningWindows.Count > 0 ? 24 : 0)
+            : 0;
+        var desiredWidth = 150 + _pinnedApps.Count * 78 + runningWidth;
+        Width = Math.Min(Math.Max(600, desiredWidth), Math.Max(600, workArea.Width - 32));
+        Left = workArea.Left + (workArea.Width - Width) / 2;
+        Top = workArea.Bottom - Height - 12;
     }
 
     private void RefreshRunningWindows()
@@ -69,6 +175,7 @@ public partial class MainWindow : Window
             _runningWindows.Clear();
             RunningDivider.Visibility = Visibility.Collapsed;
             RunningApps.Visibility = Visibility.Collapsed;
+            ResizeDock();
             return;
         }
 
@@ -105,6 +212,7 @@ public partial class MainWindow : Window
             var visibility = _runningWindows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             RunningDivider.Visibility = visibility;
             RunningApps.Visibility = visibility;
+            ResizeDock();
         }
         catch (Exception ex)
         {
@@ -132,6 +240,14 @@ public partial class MainWindow : Window
     {
         if (sender is FrameworkElement { Tag: IntPtr handle })
             WindowCatalogService.Activate(handle);
+    }
+
+    private void LaunchPinnedApp(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: PinnedAppInfo app })
+            return;
+
+        Launch(app.Target, app.Arguments);
     }
 
     private void RegisterHotKey(IntPtr handle, int id, uint key, Action callback, string name)
