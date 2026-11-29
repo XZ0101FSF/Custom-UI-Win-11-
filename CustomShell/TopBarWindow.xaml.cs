@@ -11,6 +11,7 @@ public partial class TopBarWindow : Window
     private readonly DispatcherTimer _systemTimer = new();
     private readonly MediaPopupWindow _mediaPopup = new();
     private readonly ControlCenterWindow _controlCenter = new();
+    private readonly CalendarWindow _calendar = new();
     private LauncherWindow? _launcher;
 
     public TopBarWindow(AppCatalogService catalog)
@@ -45,6 +46,7 @@ public partial class TopBarWindow : Window
         _systemTimer.Stop();
         _mediaPopup.Close();
         _controlCenter.Close();
+        _calendar.Close();
     }
 
     private void UpdateClock()
@@ -74,6 +76,13 @@ public partial class TopBarWindow : Window
         else
             _mediaPopup.Present();
     }
+
+    private void OpenNotifications_Click(object sender, RoutedEventArgs e)
+    {
+        DesktopNavigationService.OpenNotifications();
+    }
+
+    private void ToggleCalendar_Click(object sender, RoutedEventArgs e) => _calendar.Present();
 
     private void ToggleControlCenter_Click(object sender, RoutedEventArgs e)
     {
