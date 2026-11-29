@@ -19,8 +19,11 @@ public partial class MediaPopupWindow : Window
 
     public void Present()
     {
-        if (!IsVisible)
+        var shouldAnimate = !IsVisible;
+        if (shouldAnimate)
             Show();
+        if (shouldAnimate)
+            WindowAnimationService.PopIn(this);
         Activate();
         _ = RefreshSessionAsync();
     }
