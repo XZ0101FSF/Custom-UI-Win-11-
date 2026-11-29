@@ -13,6 +13,7 @@ public static class DesktopNavigationService
     public static void Previous() => SendChord(VkLWin, VkControl, VkLeft);
     public static void Next() => SendChord(VkLWin, VkControl, VkRight);
     public static void Create() => SendChord(VkLWin, VkControl, VkD);
+    public static void OpenQuickSettings() => SendChord(VkLWin, 0x41);
 
     private static void SendChord(params byte[] keys)
     {
