@@ -60,17 +60,11 @@ The app does not currently auto-start with Windows and does not hide the Windows
 
 ## Install and uninstall
 
-The release package includes `Install-CustomShell.ps1` and `Uninstall-CustomShell.ps1`. Extract the complete ZIP, open PowerShell in that folder, and run:
+The release package includes a double-click installer and a PowerShell installer. Extract the complete ZIP, then run `Install-CustomShell.cmd` (or run `Install-CustomShell.ps1` from PowerShell with a process-scoped execution-policy bypass).
 
-    .\Install-CustomShell.ps1
+The installer copies the self-contained executable into your current user's Programs folder and creates Start Menu entries for Custom Shell and its uninstaller. It does not require administrator rights, add an auto-start entry, or replace the Windows taskbar.
 
-The installer copies the self-contained executable into your current user's Programs folder and creates a Start Menu shortcut. It does not require administrator rights, add an auto-start entry, or replace the Windows taskbar.
-
-To remove it, run the copied `Uninstall-CustomShell.ps1` from the installation folder. User preferences and diagnostic logs are preserved by default. To remove those too, run:
-
-    .\Uninstall-CustomShell.ps1 -RemoveUserSettings
-
-Close Custom Shell before uninstalling.
+To remove it, use **Start Menu → Uninstall Custom Shell**. Close Custom Shell first. User preferences and diagnostic logs are preserved by default. To delete them too, run the installed uninstaller with `-RemoveUserSettings` from PowerShell.
 
 ## Safety and remaining work
 
