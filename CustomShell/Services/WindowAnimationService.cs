@@ -9,6 +9,9 @@ public static class WindowAnimationService
 {
     public static void PopIn(Window window, double startScale = 0.965, int durationMilliseconds = 190)
     {
+        if (!ShellSettingsService.Current.AnimationsEnabled)
+            return;
+
         var duration = TimeSpan.FromMilliseconds(Math.Clamp(durationMilliseconds, 100, 500));
         var transform = new ScaleTransform(startScale, startScale);
         window.RenderTransformOrigin = new Point(0.5, 0.5);
