@@ -187,10 +187,11 @@ public partial class TopBarWindow : Window
     private void ApplyAppearance()
     {
         var settings = ShellSettingsService.Current;
-        var scale = Math.Clamp(settings.TopBarScale * settings.FontScale, 0.65, 1.8);
+        var scale = Math.Clamp(settings.TopBarScale, 0.8, 1.25);
         TopBarSurface.RenderTransformOrigin = new Point(0.5, 0.5);
         TopBarSurface.RenderTransform = new System.Windows.Media.ScaleTransform(scale, scale);
         TopBarSurface.Opacity = settings.TopBarOpacity;
+        VisualScaleService.ApplyTextScale(TopBarSurface, settings.FontScale);
         MediaIslandSurface.Visibility = settings.ShowMediaIsland ? Visibility.Visible : Visibility.Collapsed;
         ClockSurface.Visibility = settings.ShowClock ? Visibility.Visible : Visibility.Collapsed;
     }
