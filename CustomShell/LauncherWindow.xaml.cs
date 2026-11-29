@@ -46,10 +46,27 @@ public partial class LauncherWindow : Window
         var results = _catalog.Search(SearchBox?.Text);
         AppsList.ItemsSource = results;
         CountText.Text = results.Count.ToString();
+        _ = LoadIconsAsync(results);
         if (results.Count > 0 && AppsList.SelectedIndex < 0)
             AppsList.SelectedIndex = 0;
         else if (results.Count == 0)
             AppsList.SelectedIndex = -1;
+    }
+
+    private async Task LoadIconsAsync(IReadOnlyList<Models.LaunchableApp> apps)
+    {
+        foreach (var app in apps.Take(18))
+        {
+            if (app.Icon is not null)
+                continue;
+
+            var icon = await Task.Run(() => ShellIconService.GetIcon(app.ShortcutPath));
+            if (icon is not null)
+                app.Icon = icon;
+        }
+
+        if (IsLoaded)
+            AppsList.Items.Refresh();
     }
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
