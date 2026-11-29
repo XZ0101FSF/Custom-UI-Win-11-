@@ -16,7 +16,7 @@ public sealed class WindowCatalogService
     {
         var windows = new List<DesktopWindow>();
 
-        EnumWindows((handle, _) =>
+        EnumWindows((handle, lParam) =>
         {
             if (!IsWindowVisible(handle) || GetWindow(handle, GwOwner) != IntPtr.Zero)
                 return true;
