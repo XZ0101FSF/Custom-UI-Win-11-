@@ -10,6 +10,8 @@ public partial class LauncherWindow : Window
 {
     private readonly AppCatalogService _catalog;
 
+    public event Action<Models.LaunchableApp>? PinRequested;
+
     public LauncherWindow(AppCatalogService catalog)
     {
         InitializeComponent();
@@ -97,6 +99,12 @@ public partial class LauncherWindow : Window
     private void AppsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         // Selection is intentionally passive; Enter performs the launch.
+    }
+
+    private void PinApp_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: Models.LaunchableApp app })
+            PinRequested?.Invoke(app);
     }
 
     private void LaunchSelected()
