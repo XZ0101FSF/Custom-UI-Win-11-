@@ -50,6 +50,7 @@ public partial class SettingsWindow : Window
         ControlCenterCheck.IsChecked = s.ShowControlCenterButton;
         AutoHideDockCheck.IsChecked = s.AutoHideDock;
         LaunchAtStartupCheck.IsChecked = s.LaunchAtStartup;
+        TrayIconCheck.IsChecked = s.ShowTrayIcon;
         DockMagnificationCheck.IsChecked = s.ShowDockMagnification;
         DockIconSizeSlider.Value = s.DockIconSize;
         DockCornerRadiusSlider.Value = s.DockCornerRadius;
@@ -88,6 +89,7 @@ public partial class SettingsWindow : Window
             ShowControlCenterButton = ControlCenterCheck.IsChecked == true,
             AutoHideDock = AutoHideDockCheck.IsChecked == true,
             LaunchAtStartup = LaunchAtStartupCheck.IsChecked == true,
+            ShowTrayIcon = TrayIconCheck.IsChecked == true,
             ShowDockMagnification = DockMagnificationCheck.IsChecked == true,
             DockIconSize = Math.Clamp(DockIconSizeSlider.Value, 24, 52),
             DockCornerRadius = Math.Clamp(DockCornerRadiusSlider.Value, 10, 36),
