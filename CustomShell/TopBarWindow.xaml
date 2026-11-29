@@ -11,7 +11,7 @@
             Padding="18,5">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="300"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="390"/>
             </Grid.ColumnDefinitions>
@@ -20,6 +20,8 @@
                 <TextBlock Text="CUSTOM SHELL" FontSize="10" FontWeight="Bold" Foreground="#EFF3FA"
                            VerticalAlignment="Center"/>
                 <Button Content="Apps" Click="OpenLauncher_Click" Margin="14,0,0,0" Padding="10,5"
+                        Background="#26313F" Foreground="#DCE5F2" BorderThickness="0" FontSize="10"/>
+                <Button Content="Windows" Click="OpenMissionControl_Click" Margin="6,0,0,0" Padding="10,5"
                         Background="#26313F" Foreground="#DCE5F2" BorderThickness="0" FontSize="10"/>
                 <Button Content="Preferences" Click="OpenPreferences_Click" Margin="6,0,0,0" Padding="10,5"
                         Background="#26313F" Foreground="#DCE5F2" BorderThickness="0" FontSize="10"/>
