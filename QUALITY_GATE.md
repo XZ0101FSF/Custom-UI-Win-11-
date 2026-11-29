@@ -4,13 +4,14 @@ This checklist is mandatory before calling any build ready for daily use.
 
 ## Automated gates
 - [x] Latest branch revision passes a clean Windows x64 Release build.
-- [x] Latest branch revision passes its unit tests (48 tests expected; previous 39-test run passed).
+- [x] Latest branch revision passes its unit tests (54 tests; 0 failures).
 - [x] Self-contained publish and artifact upload complete.
 - [x] No compiler warnings or errors in the latest Release build.
 - [x] CI install/uninstall smoke test passes and preserves settings by default.
+- [x] CI starts the shell with opt-in dock auto-hide enabled and verifies that mode initializes.
 - [ ] Static checks and dependency review pass.
 
-The latest verified Windows-runner idle sample was 0% CPU over 8 seconds, 124.09 MB working set, and 45.13 MB private memory after an 11-second warm-up. Native window-event hooks registered. This is a CI-runner baseline only, not a measurement of the target laptop.
+The latest verified Windows-runner idle sample was 0% CPU over 8 seconds, 126.09 MB working set, and 44.17 MB private memory after an 11-second warm-up. Native window-event hooks registered; opt-in dock auto-hide startup verified. This is a CI-runner baseline only, not a measurement of the target laptop.
 - [x] Self-contained package requirements and per-user installation steps are documented.
 
 ## Runtime gates on real Windows hardware
