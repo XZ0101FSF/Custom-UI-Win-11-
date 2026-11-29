@@ -28,6 +28,7 @@ public sealed class ShellSettings
     public bool ShowNotificationsButton { get; set; } = true;
     public bool ShowControlCenterButton { get; set; } = true;
     public bool LaunchAtStartup { get; set; }
+    public bool ShowTrayIcon { get; set; }
     public bool ShowDockMagnification { get; set; } = true;
     public double DockIconSize { get; set; } = 36;
     public double DockCornerRadius { get; set; } = 26;
