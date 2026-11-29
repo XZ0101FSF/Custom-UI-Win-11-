@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using CustomShell.Models;
 using CustomShell.Services;
 
@@ -143,6 +144,19 @@ public partial class MainWindow : Window
         DockSurface.RenderTransform = new ScaleTransform(scale, scale);
         DockSurface.Opacity = settings.DockOpacity;
         VisualScaleService.ApplyTextScale(DockSurface, settings.FontScale);
+        ApplyTaggedVisibility(DockSurface, "DockLabel", settings.ShowDockLabels);
+        ApplyTaggedVisibility(DockSurface, "RunningLabel", settings.ShowRunningLabels);
+    }
+
+    private static void ApplyTaggedVisibility(DependencyObject parent, string tag, bool visible)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is FrameworkElement element && string.Equals(element.Tag as string, tag, StringComparison.Ordinal))
+                element.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            ApplyTaggedVisibility(child, tag, visible);
+        }
     }
 
     private void UpdateWindowPolling()
