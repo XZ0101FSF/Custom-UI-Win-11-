@@ -225,9 +225,7 @@ public partial class MainWindow : Window
 
         try
         {
-            ShellDiagnostics.Write("MainWindow: refreshing running-window snapshot");
             var snapshot = _windowCatalog.GetVisibleWindows().Take(5).ToArray();
-            ShellDiagnostics.Write($"MainWindow: running-window snapshot returned {snapshot.Length} windows");
             var handles = snapshot.Select(window => window.Handle).ToHashSet();
             _ = LoadRunningIconsAsync(snapshot);
 
