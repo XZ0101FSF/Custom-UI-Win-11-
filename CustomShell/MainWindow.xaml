@@ -103,8 +103,12 @@
                             </Button.Template>
                             <StackPanel VerticalAlignment="Center">
                                 <Border Width="32" Height="32" CornerRadius="9" Background="#344257">
-                                    <TextBlock Text="{Binding Initial}" FontSize="14" FontWeight="SemiBold"
-                                               Foreground="#F1F5FC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Grid>
+                                        <Image x:Name="RunningIcon" Source="{Binding Icon}" Width="32" Height="32" Stretch="Uniform"/>
+                                        <TextBlock x:Name="RunningInitial" Text="{Binding Initial}" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="#F1F5FC" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Visibility="Collapsed"/>
+                                    </Grid>
                                 </Border>
                                 <TextBlock Text="{Binding ProcessName}" FontSize="9" Foreground="#E1E7F0"
                                            HorizontalAlignment="Center" Margin="0,3,0,0" MaxWidth="50"
