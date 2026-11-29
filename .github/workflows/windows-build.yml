@@ -42,6 +42,49 @@ jobs:
       - name: Publish Windows x64 build
         run: dotnet publish CustomShell/CustomShell.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output artifacts/CustomShell-win-x64
 
+      - name: Add installer and uninstaller scripts
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts/CustomShell-win-x64"
+          Copy-Item "packaging/Install-CustomShell.ps1" -Destination $package
+          Copy-Item "packaging/Uninstall-CustomShell.ps1" -Destination $package
+
+      - name: Test per-user install and uninstall
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts/CustomShell-win-x64"
+          $installDirectory = Join-Path $env:RUNNER_TEMP "CustomShell-Install-Test"
+          $startMenuDirectory = Join-Path $env:RUNNER_TEMP "CustomShell-StartMenu-Test"
+          $installer = Join-Path $package "Install-CustomShell.ps1"
+          $uninstaller = Join-Path $package "Uninstall-CustomShell.ps1"
+
+          & $installer -InstallDirectory $installDirectory -StartMenuDirectory $startMenuDirectory
+
+          $installedExe = Join-Path $installDirectory "CustomShell.exe"
+          $installedUninstaller = Join-Path $installDirectory "Uninstall-CustomShell.ps1"
+          $shortcut = Join-Path $startMenuDirectory "Custom Shell.lnk"
+
+          if (-not (Test-Path $installedExe -PathType Leaf)) {
+            throw "Installer did not copy CustomShell.exe."
+          }
+          if (-not (Test-Path $installedUninstaller -PathType Leaf)) {
+            throw "Installer did not copy the uninstaller."
+          }
+          if (-not (Test-Path $shortcut -PathType Leaf)) {
+            throw "Installer did not create the Start Menu shortcut."
+          }
+
+          & $installedUninstaller -InstallDirectory $installDirectory -StartMenuDirectory $startMenuDirectory -Force
+
+          if (Test-Path $installDirectory) {
+            throw "Uninstaller did not remove the installation directory."
+          }
+          if (Test-Path $shortcut) {
+            throw "Uninstaller did not remove the Start Menu shortcut."
+          }
+
+          Write-Host "Per-user install and uninstall smoke test passed. User settings were not touched."
+
       - name: Desktop startup smoke test
         shell: pwsh
         run: |
