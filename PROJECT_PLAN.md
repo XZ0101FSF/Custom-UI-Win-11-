@@ -14,9 +14,9 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 ## Current implementation status
 
 ### Implemented in the development branch
-- Floating translucent dock with pinned shortcuts, context-menu pin ordering, and unpin controls.
+- Floating translucent dock with pinned shortcuts, drag-and-drop reordering, context-menu move controls, and unpin.
 - Hover live-window previews using the Windows DWM thumbnail API; click a preview to activate its source window.
-- Live visible-window enumeration, activation, native icon loading, and per-window activate/minimize/close actions.
+- Live visible-window enumeration, native icon loading, activation, minimize, and normal WM_CLOSE requests.
 - Cached Start Menu launcher with fuzzy search, keyboard selection, and Ctrl+Alt+Space.
 - Top bar with clock, date, memory load, battery status, media button, preferences, and navigation.
 - Media popup using Windows global media-session controls.
@@ -28,11 +28,10 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Automated Windows CI for tests, Release build, and win-x64 publishing.
 
 ### Still incomplete
-- Live DWM thumbnails and hover previews for dock items.
-- User-editable pinned applications, drag/drop ordering, and full app icon polish.
+- Richer packaged-app discovery beyond Start Menu shortcuts and full app icon polish.
 - Custom workspace enumeration and per-app workspace rules.
 - Native notification aggregation, custom quick-setting toggles, and richer widget cards.
-- CPU/network/disk metrics and battery trends.
+- Historical CPU/network/disk graphs and battery trends (current readings are available in the System Monitor panel).
 - Configurable themes, accent colors, density, positioning, and auto-hide behavior.
 - Multi-monitor support and DPI-aware per-monitor placement.
 - Reversible AppBar integration and safe taskbar takeover.
@@ -42,13 +41,13 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 ## Roadmap
 
 ### Phase 1 — Core shell
-Continue from the current dock and top bar. Add real window previews, pin management, and window-position recovery.
+Current dock, launcher, top bar, live previews, pin management, and window actions are implemented. Next: improve packaged-app discovery, display-change recovery, and shell lifecycle reliability.
 
 ### Phase 2 — Productivity
 Improve fuzzy application/action search, keyboard shortcut customization, clipboard workflows, and searchable settings/actions.
 
 ### Phase 3 — Multitasking
-Add DWM previews, workspace awareness, tiling refinements, and keyboard-driven window movement.
+Extend the existing DWM previews and visible-window management with workspace awareness, tiling refinements, and keyboard-driven window movement.
 
 ### Phase 4 — Widgets and interface polish
 Add compact system widgets, themes, media artwork, notification integrations, and refined motion.
