@@ -42,11 +42,13 @@ public partial class SettingsWindow : Window
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
+        var current = ShellSettingsService.Current;
         var settings = new ShellSettings
         {
             AnimationsEnabled = AnimationsCheck.IsChecked == true,
             ShowRunningApps = RunningAppsCheck.IsChecked == true,
-            ShowSystemStatus = SystemStatusCheck.IsChecked == true
+            ShowSystemStatus = SystemStatusCheck.IsChecked == true,
+            PinnedApps = current.PinnedApps
         };
 
         try
