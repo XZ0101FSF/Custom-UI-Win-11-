@@ -49,36 +49,41 @@
                 </StackPanel>
             </Button>
             <Rectangle Width="1" Height="48" Fill="#3DFFFFFF" Margin="5,0"/>
-            <Button Style="{StaticResource DockButton}" Click="OpenExplorer" ToolTip="File Explorer">
-                <StackPanel>
-                    <TextBlock Text="📁" FontSize="30" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Files" FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0"/>
-                </StackPanel>
-            </Button>
-            <Button Style="{StaticResource DockButton}" Click="OpenBrowser" ToolTip="Default browser">
-                <StackPanel>
-                    <TextBlock Text="🌐" FontSize="30" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Browser" FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0"/>
-                </StackPanel>
-            </Button>
-            <Button Style="{StaticResource DockButton}" Click="OpenSettings" ToolTip="Windows Settings">
-                <StackPanel>
-                    <TextBlock Text="⚙️" FontSize="30" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Settings" FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0"/>
-                </StackPanel>
-            </Button>
-            <Button Style="{StaticResource DockButton}" Click="OpenTerminal" ToolTip="Windows Terminal">
-                <StackPanel>
-                    <TextBlock Text="&gt;_" FontSize="27" FontFamily="Consolas" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Terminal" FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0"/>
-                </StackPanel>
-            </Button>
-            <Button Style="{StaticResource DockButton}" Click="OpenRecycleBin" ToolTip="Recycle Bin">
-                <StackPanel>
-                    <TextBlock Text="🗑️" FontSize="30" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Trash" FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0"/>
-                </StackPanel>
-            </Button>
+            <ItemsControl x:Name="PinnedApps" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource DockButton}" Tag="{Binding}" Click="LaunchPinnedApp"
+                                ToolTip="{Binding Name}">
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Unpin from dock" Click="UnpinPinnedApp"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                            <StackPanel>
+                                <Border Width="36" Height="36" CornerRadius="10" Background="#344257">
+                                    <Grid>
+                                        <Image x:Name="PinnedIcon" Source="{Binding Icon}" Width="36" Height="36" Stretch="Uniform"/>
+                                        <TextBlock x:Name="PinnedFallback" Text="{Binding Fallback}" FontSize="18"
+                                                   Foreground="#F1F5FC" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" Visibility="Collapsed"/>
+                                    </Grid>
+                                </Border>
+                                <TextBlock Text="{Binding Name}" FontSize="10" HorizontalAlignment="Center"
+                                           Margin="0,3,0,0" MaxWidth="64" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Button>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                <Setter TargetName="PinnedIcon" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="PinnedFallback" Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <Rectangle x:Name="RunningDivider" Width="1" Height="48" Fill="#3DFFFFFF" Margin="7,0" Visibility="Collapsed"/>
             <ItemsControl x:Name="RunningApps" VerticalAlignment="Center" Visibility="Collapsed">
                 <ItemsControl.ItemsPanel>
