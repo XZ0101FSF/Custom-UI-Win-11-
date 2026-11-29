@@ -79,6 +79,42 @@
                     <TextBlock Text="Trash" FontSize="10" HorizontalAlignment="Center" Margin="0,3,0,0"/>
                 </StackPanel>
             </Button>
+            <Rectangle x:Name="RunningDivider" Width="1" Height="48" Fill="#3DFFFFFF" Margin="7,0" Visibility="Collapsed"/>
+            <ItemsControl x:Name="RunningApps" VerticalAlignment="Center" Visibility="Collapsed">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Width="54" Height="70" Margin="3,3" Padding="2"
+                                Background="Transparent" BorderThickness="0"
+                                Tag="{Binding Handle}" ToolTip="{Binding Title}" Click="ActivateRunningWindow">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="ItemSurface" Background="{TemplateBinding Background}" CornerRadius="13">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="ItemSurface" Property="Background" Value="#35FFFFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <StackPanel VerticalAlignment="Center">
+                                <Border Width="32" Height="32" CornerRadius="9" Background="#344257">
+                                    <TextBlock Text="{Binding Initial}" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="#F1F5FC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{Binding ProcessName}" FontSize="9" Foreground="#E1E7F0"
+                                           HorizontalAlignment="Center" Margin="0,3,0,0" MaxWidth="50"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <Ellipse Width="4" Height="4" Fill="#9CCBFF" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
     </Border>
 </Window>
