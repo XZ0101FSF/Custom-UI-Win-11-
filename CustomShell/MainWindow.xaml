@@ -59,6 +59,9 @@
                                 ToolTip="{Binding Name}">
                             <Button.ContextMenu>
                                 <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+                                    <MenuItem Header="Move left" Tag="{Binding}" Click="MovePinnedAppLeft"/>
+                                    <MenuItem Header="Move right" Tag="{Binding}" Click="MovePinnedAppRight"/>
+                                    <Separator/>
                                     <MenuItem Header="Unpin from dock" Tag="{Binding}" Click="UnpinPinnedApp"/>
                                 </ContextMenu>
                             </Button.ContextMenu>
@@ -95,6 +98,14 @@
                                 Background="Transparent" BorderThickness="0"
                                 Tag="{Binding Handle}" ToolTip="{Binding Title}" Click="ActivateRunningWindow"
                                 MouseEnter="RunningWindow_MouseEnter" MouseLeave="RunningWindow_MouseLeave">
+                            <Button.ContextMenu>
+                                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                    <MenuItem Header="Activate window" Tag="{Binding Handle}" Click="ActivateRunningWindowFromMenu"/>
+                                    <MenuItem Header="Minimize window" Tag="{Binding Handle}" Click="MinimizeRunningWindow"/>
+                                    <Separator/>
+                                    <MenuItem Header="Close window" Tag="{Binding Handle}" Click="CloseRunningWindow"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="ItemSurface" Background="{TemplateBinding Background}" CornerRadius="13">
