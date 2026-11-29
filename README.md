@@ -34,7 +34,7 @@ Windows-native shortcuts exposed in Control Center include Win + A (Quick Settin
 
 - Windows 11 x64
 - .NET 10 SDK to build from source
-- .NET 10 Desktop Runtime to run a framework-dependent published build
+- The published Windows x64 portable build bundles its .NET runtime and does not require a separate .NET Desktop Runtime installation
 
 ## Build and run
 
@@ -48,7 +48,7 @@ Run the unit tests:
 
     dotnet test CustomShell.Tests/CustomShell.Tests.csproj --configuration Release
 
-The Windows GitHub Actions workflow also publishes a Windows x64 artifact on pushes and pull requests.
+The Windows GitHub Actions workflow publishes a self-contained Windows x64 portable artifact on main pushes and pull requests. The executable bundles the .NET runtime; the artifact is a ZIP and can be extracted without installing a separate runtime.
 
 > WPF is Windows-only. GitHub Codespaces can edit the source, but Linux Codespaces cannot run or validate this Windows desktop application.
 
