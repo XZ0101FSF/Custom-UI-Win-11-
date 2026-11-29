@@ -12,6 +12,7 @@ public partial class TopBarWindow : Window
     private readonly MediaPopupWindow _mediaPopup = new();
     private readonly ControlCenterWindow _controlCenter = new();
     private readonly CalendarWindow _calendar = new();
+    private readonly SettingsWindow _settings = new();
     private LauncherWindow? _launcher;
 
     public TopBarWindow(AppCatalogService catalog)
@@ -38,6 +39,8 @@ public partial class TopBarWindow : Window
         UpdateSystemStatus();
         _clockTimer.Start();
         _systemTimer.Start();
+        ShellSettingsService.SettingsChanged += SettingsChanged;
+        UpdateStatusVisibility();
     }
 
     private void Window_Closed(object? sender, EventArgs e)
@@ -47,6 +50,8 @@ public partial class TopBarWindow : Window
         _mediaPopup.Close();
         _controlCenter.Close();
         _calendar.Close();
+        _settings.Close();
+        ShellSettingsService.SettingsChanged -= SettingsChanged;
     }
 
     private void UpdateClock()
@@ -66,6 +71,17 @@ public partial class TopBarWindow : Window
         var memory = _status.GetMemoryLoadPercent();
         MemoryText.Text = memory is int load ? $"RAM {load}%" : "RAM --";
     }
+
+    private void SettingsChanged(object? sender, EventArgs e) => UpdateStatusVisibility();
+
+    private void UpdateStatusVisibility()
+    {
+        var visible = ShellSettingsService.Current.ShowSystemStatus ? Visibility.Visible : Visibility.Collapsed;
+        MemoryText.Visibility = visible;
+        BatteryText.Visibility = visible;
+    }
+
+    private void OpenPreferences_Click(object sender, RoutedEventArgs e) => _settings.Present();
 
     private void OpenLauncher_Click(object sender, RoutedEventArgs e) => _launcher?.Present();
 
