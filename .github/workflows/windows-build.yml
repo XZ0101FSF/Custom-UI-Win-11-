@@ -33,6 +33,14 @@ jobs:
       - name: Restore
         run: dotnet restore CustomShell/CustomShell.csproj
 
+      - name: Audit NuGet dependencies
+        shell: pwsh
+        run: |
+          dotnet list CustomShell/CustomShell.csproj package --vulnerable --include-transitive
+          if ($LASTEXITCODE -ne 0) { throw "Runtime dependency vulnerability audit failed." }
+          dotnet list CustomShell.Tests/CustomShell.Tests.csproj package --vulnerable --include-transitive
+          if ($LASTEXITCODE -ne 0) { throw "Test dependency vulnerability audit failed." }
+
       - name: Test launcher search logic
         run: dotnet test CustomShell.Tests/CustomShell.Tests.csproj --configuration Release
 
@@ -236,7 +244,7 @@ jobs:
               runner_os = [System.Environment]::OSVersion.VersionString
             }
 
-            $metricsPath = Join-Path $env:GITHUB_WORKSPACE "artifacts/CustomShell-win-x64/smoke-metrics.json"
+            $metricsPath = Join-Path $env:RUNNER_TEMP "CustomShell-smoke-metrics.json"
             $metrics | ConvertTo-Json | Set-Content -Path $metricsPath -Encoding utf8
             Write-Host "Startup, single-instance, and steady-state resource sample passed."
             $metrics | Format-List | Out-String | Write-Host
@@ -246,6 +254,15 @@ jobs:
             if (-not $process.HasExited) {
               Stop-Process -Id $process.Id -Force
             }
+          }
+
+      - name: Remove debug and test-only files from release package
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts/CustomShell-win-x64"
+          Get-ChildItem -LiteralPath $package -Filter "*.pdb" -File | Remove-Item -Force
+          if (Test-Path (Join-Path $package "smoke-metrics.json")) {
+            throw "Test metrics must not be included in the user release package."
           }
 
       - name: Upload build artifact
