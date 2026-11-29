@@ -71,10 +71,7 @@ public partial class MainWindow : Window
         ShellDiagnostics.Write("MainWindow: showing top bar");
         _topBar.Show();
         ShellDiagnostics.Write("MainWindow: top bar Show returned");
-        RefreshRunningWindows();
-        ShellDiagnostics.Write("MainWindow: initial running-window refresh returned");
-        _windowTimer.Start();
-        ShellDiagnostics.Write("MainWindow: refresh timer started");
+        UpdateWindowPolling();
 
         var handle = new WindowInteropHelper(this).Handle;
         ShellDiagnostics.Write("MainWindow: registering global shortcuts");
@@ -99,7 +96,28 @@ public partial class MainWindow : Window
         _launcher.Close();
     }
 
-    private void SettingsChanged(object? sender, EventArgs e) => RefreshPinnedApps();
+    private void SettingsChanged(object? sender, EventArgs e)
+    {
+        RefreshPinnedApps();
+        UpdateWindowPolling();
+    }
+
+    private void UpdateWindowPolling()
+    {
+        if (!IsLoaded)
+            return;
+
+        if (ShellSettingsService.Current.ShowRunningApps)
+        {
+            RefreshRunningWindows();
+            _windowTimer.Start();
+        }
+        else
+        {
+            _windowTimer.Stop();
+            RefreshRunningWindows();
+        }
+    }
 
     private void RefreshPinnedApps()
     {
@@ -428,12 +446,7 @@ public partial class MainWindow : Window
             return;
 
         var dropAfterTarget = e.GetPosition(targetButton).X >= targetButton.ActualWidth / 2;
-        var destinationIndex = targetIndex + (dropAfterTarget ? 1 : 0);
-        if (sourceIndex < destinationIndex)
-            destinationIndex--;
-
-        destinationIndex = Math.Clamp(destinationIndex, 0, pins.Count - 1);
-        if (ListOrderService.Move(pins, sourceIndex, destinationIndex - sourceIndex))
+        if (ListOrderService.MoveToDrop(pins, sourceIndex, targetIndex, dropAfterTarget))
             SavePinnedApps(pins);
     }
 
