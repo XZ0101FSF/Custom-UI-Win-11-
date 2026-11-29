@@ -15,7 +15,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="360"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <StackPanel x:Name="BrandingSurface" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="◈" FontSize="17" Foreground="#9CCBFF" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <TextBlock Text="CUSTOM SHELL" FontSize="10" FontWeight="Bold" Foreground="#EFF3FA"
                            VerticalAlignment="Center"/>
@@ -28,7 +28,7 @@
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Button Width="190" Height="32" Padding="12,3" Click="OpenLauncher_Click"
+                <Button x:Name="SearchSurface" Width="190" Height="32" Padding="12,3" Click="OpenLauncher_Click"
                         Background="#090C12" BorderBrush="#293342" BorderThickness="1">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
@@ -95,10 +95,10 @@
                 <TextBlock x:Name="CpuText" Text="CPU --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <TextBlock x:Name="MemoryText" Text="RAM --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <TextBlock x:Name="BatteryText" Text="Power --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <Button Content="☷" Click="OpenNotifications_Click" Width="29" Height="28" Margin="0,0,5,0"
+                <Button x:Name="NotificationsButton" Content="☷" Click="OpenNotifications_Click" Width="29" Height="28" Margin="0,0,5,0"
                         Background="#293443" Foreground="#E5EDF8" BorderThickness="0" FontSize="13"
                         ToolTip="Windows Notifications"/>
-                <Button Content="⚙" Click="ToggleControlCenter_Click" Width="29" Height="28" Margin="0,0,8,0"
+                <Button x:Name="ControlCenterButton" Content="⚙" Click="ToggleControlCenter_Click" Width="29" Height="28" Margin="0,0,8,0"
                         Background="#293443" Foreground="#E5EDF8" BorderThickness="0" FontSize="14"
                         ToolTip="Control Center"/>
                 <StackPanel x:Name="ClockSurface" VerticalAlignment="Center">
