@@ -25,6 +25,9 @@ public static class ShellSettingsService
     public static void Save(ShellSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        if (!Enum.IsDefined(typeof(DockAlignmentOption), settings.DockAlignment))
+            settings.DockAlignment = DockAlignmentOption.Center;
+
         var fullPath = GetSettingsPath();
         var directory = Path.GetDirectoryName(fullPath)!;
         Directory.CreateDirectory(directory);
@@ -52,6 +55,8 @@ public static class ShellSettingsService
             var settings = JsonSerializer.Deserialize<ShellSettings>(File.ReadAllText(path), JsonOptions)
                 ?? new ShellSettings();
             settings.PinnedApps ??= PinnedAppInfo.CreateDefaults();
+            if (!Enum.IsDefined(typeof(DockAlignmentOption), settings.DockAlignment))
+                settings.DockAlignment = DockAlignmentOption.Center;
             return settings;
         }
         catch
