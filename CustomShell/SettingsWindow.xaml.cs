@@ -37,6 +37,16 @@ public partial class SettingsWindow : Window
         SystemStatusCheck.IsChecked = s.ShowSystemStatus;
         MediaIslandCheck.IsChecked = s.ShowMediaIsland;
         ClockCheck.IsChecked = s.ShowClock;
+        DateCheck.IsChecked = s.ShowDate;
+        CpuCheck.IsChecked = s.ShowCpu;
+        MemoryCheck.IsChecked = s.ShowMemory;
+        BatteryCheck.IsChecked = s.ShowBattery;
+        DockLabelsCheck.IsChecked = s.ShowDockLabels;
+        RunningLabelsCheck.IsChecked = s.ShowRunningLabels;
+        BrandingCheck.IsChecked = s.ShowBranding;
+        SearchCheck.IsChecked = s.ShowSearch;
+        NotificationsCheck.IsChecked = s.ShowNotificationsButton;
+        ControlCenterCheck.IsChecked = s.ShowControlCenterButton;
         AutoHideDockCheck.IsChecked = s.AutoHideDock;
         DockAlignmentCombo.SelectedItem = s.DockAlignment;
         DockScaleSlider.Value = s.DockScale;
@@ -58,6 +68,16 @@ public partial class SettingsWindow : Window
             ShowSystemStatus = SystemStatusCheck.IsChecked == true,
             ShowMediaIsland = MediaIslandCheck.IsChecked == true,
             ShowClock = ClockCheck.IsChecked == true,
+            ShowDate = DateCheck.IsChecked == true,
+            ShowCpu = CpuCheck.IsChecked == true,
+            ShowMemory = MemoryCheck.IsChecked == true,
+            ShowBattery = BatteryCheck.IsChecked == true,
+            ShowDockLabels = DockLabelsCheck.IsChecked == true,
+            ShowRunningLabels = RunningLabelsCheck.IsChecked == true,
+            ShowBranding = BrandingCheck.IsChecked == true,
+            ShowSearch = SearchCheck.IsChecked == true,
+            ShowNotificationsButton = NotificationsCheck.IsChecked == true,
+            ShowControlCenterButton = ControlCenterCheck.IsChecked == true,
             AutoHideDock = AutoHideDockCheck.IsChecked == true,
             DockAlignment = DockAlignmentCombo.SelectedItem is DockAlignmentOption alignment ? alignment : current.DockAlignment,
             DockScale = Math.Clamp(DockScaleSlider.Value, 0.8, 1.3),
