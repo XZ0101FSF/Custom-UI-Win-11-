@@ -18,7 +18,8 @@ public sealed class DwmThumbnailService : IDisposable
     {
         Dispose();
 
-        if (destinationWindow == IntPtr.Zero || sourceWindow == IntPtr.Zero)
+        if (destinationWindow == IntPtr.Zero || sourceWindow == IntPtr.Zero ||
+            !IsWindow(destinationWindow) || !IsWindow(sourceWindow))
             return false;
 
         try
@@ -82,11 +83,23 @@ public sealed class DwmThumbnailService : IDisposable
 
     public void Dispose()
     {
-        if (_thumbnail == IntPtr.Zero)
+        var thumbnail = _thumbnail;
+        _thumbnail = IntPtr.Zero;
+        if (thumbnail == IntPtr.Zero)
             return;
 
-        _ = DwmUnregisterThumbnail(_thumbnail);
-        _thumbnail = IntPtr.Zero;
+        try
+        {
+            _ = DwmUnregisterThumbnail(thumbnail);
+        }
+        catch (DllNotFoundException)
+        {
+            // DWM may be unavailable during shutdown or in a restricted session.
+        }
+        catch (EntryPointNotFoundException)
+        {
+            // Keep cleanup best-effort on older or unusual Windows builds.
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -110,6 +123,10 @@ public sealed class DwmThumbnailService : IDisposable
         [MarshalAs(UnmanagedType.Bool)]
         public bool SourceClientAreaOnly;
     }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindow(IntPtr handle);
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmRegisterThumbnail(
