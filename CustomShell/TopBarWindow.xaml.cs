@@ -9,14 +9,14 @@ public partial class TopBarWindow : Window
     private readonly SystemStatusService _status = new();
     private readonly DispatcherTimer _clockTimer = new();
     private readonly DispatcherTimer _systemTimer = new();
-    private readonly MediaPopupWindow _mediaPopup = new();
-    private readonly ControlCenterWindow _controlCenter = new();
-    private readonly CalendarWindow _calendar = new();
-    private readonly SettingsWindow _settings = new();
-    private readonly MissionControlWindow _missionControl = new();
-    private LauncherWindow? _launcher;
+    private MediaPopupWindow? _mediaPopup;
+    private ControlCenterWindow? _controlCenter;
+    private CalendarWindow? _calendar;
+    private SettingsWindow? _settings;
+    private MissionControlWindow? _missionControl;
+    private Func<LauncherWindow>? _getLauncher;
 
-    public TopBarWindow(AppCatalogService catalog)
+    public TopBarWindow()
     {
         ShellDiagnostics.Write("TopBar: constructor entered");
         InitializeComponent();
@@ -29,7 +29,7 @@ public partial class TopBarWindow : Window
         _systemTimer.Tick += (_, _) => UpdateSystemStatus();
     }
 
-    public void SetLauncher(LauncherWindow launcher) => _launcher = launcher;
+    public void SetLauncher(Func<LauncherWindow> getLauncher) => _getLauncher = getLauncher;
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
@@ -53,11 +53,11 @@ public partial class TopBarWindow : Window
     {
         _clockTimer.Stop();
         _systemTimer.Stop();
-        _mediaPopup.Close();
-        _controlCenter.Close();
-        _calendar.Close();
-        _settings.Close();
-        _missionControl.Close();
+        _mediaPopup?.Close();
+        _controlCenter?.Close();
+        _calendar?.Close();
+        _settings?.Close();
+        _missionControl?.Close();
         ShellSettingsService.SettingsChanged -= SettingsChanged;
     }
 
@@ -106,29 +106,33 @@ public partial class TopBarWindow : Window
         }
     }
 
-    public void ToggleMissionControlPanel() => _missionControl.Present();
+    public void ToggleMissionControlPanel() =>
+        (_missionControl ??= new MissionControlWindow()).Present();
 
     private void OpenMissionControl_Click(object sender, RoutedEventArgs e) => ToggleMissionControlPanel();
 
-    private void OpenPreferences_Click(object sender, RoutedEventArgs e) => _settings.Present();
+    private void OpenPreferences_Click(object sender, RoutedEventArgs e) =>
+        (_settings ??= new SettingsWindow()).Present();
 
     public void ToggleMediaPanel()
     {
-        if (_mediaPopup.IsVisible)
-            _mediaPopup.Hide();
+        var panel = _mediaPopup ??= new MediaPopupWindow();
+        if (panel.IsVisible)
+            panel.Hide();
         else
-            _mediaPopup.Present();
+            panel.Present();
     }
 
     public void ToggleControlCenterPanel()
     {
-        if (_controlCenter.IsVisible)
-            _controlCenter.Hide();
+        var panel = _controlCenter ??= new ControlCenterWindow();
+        if (panel.IsVisible)
+            panel.Hide();
         else
-            _controlCenter.Present();
+            panel.Present();
     }
 
-    private void OpenLauncher_Click(object sender, RoutedEventArgs e) => _launcher?.Present();
+    private void OpenLauncher_Click(object sender, RoutedEventArgs e) => _getLauncher?.Invoke().Present();
 
     private void ToggleMedia_Click(object sender, RoutedEventArgs e) => ToggleMediaPanel();
 
@@ -137,7 +141,8 @@ public partial class TopBarWindow : Window
         DesktopNavigationService.OpenNotifications();
     }
 
-    private void ToggleCalendar_Click(object sender, RoutedEventArgs e) => _calendar.Present();
+    private void ToggleCalendar_Click(object sender, RoutedEventArgs e) =>
+        (_calendar ??= new CalendarWindow()).Present();
 
     private void ToggleControlCenter_Click(object sender, RoutedEventArgs e) => ToggleControlCenterPanel();
 }
