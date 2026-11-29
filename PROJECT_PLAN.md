@@ -14,8 +14,9 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 ## Current implementation status
 
 ### Implemented in the development branch
-- Floating translucent dock with pinned shortcuts.
-- Live visible-window enumeration, activation, and native icon loading.
+- Floating translucent dock with pinned shortcuts, context-menu pin ordering, and unpin controls.
+- Hover live-window previews using the Windows DWM thumbnail API; click a preview to activate its source window.
+- Live visible-window enumeration, activation, native icon loading, and per-window activate/minimize/close actions.
 - Cached Start Menu launcher with fuzzy search, keyboard selection, and Ctrl+Alt+Space.
 - Top bar with clock, date, memory load, battery status, media button, preferences, and navigation.
 - Media popup using Windows global media-session controls.
