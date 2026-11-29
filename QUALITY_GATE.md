@@ -3,12 +3,14 @@
 This checklist is mandatory before calling any build ready for daily use.
 
 ## Automated gates
-- [ ] Latest branch revision passes a clean Windows x64 Release build.
-- [ ] Latest branch revision passes its unit tests (39 tests expected).
-- [ ] Self-contained publish and artifact upload complete.
-- [ ] No compiler warnings or errors in the latest Release build.
-- [ ] CI install/uninstall smoke test passes and preserves settings by default.
+- [x] Latest branch revision passes a clean Windows x64 Release build.
+- [x] Latest branch revision passes its unit tests (39 tests; 0 failures).
+- [x] Self-contained publish and artifact upload complete.
+- [x] No compiler warnings or errors in the latest Release build.
+- [x] CI install/uninstall smoke test passes and preserves settings by default.
 - [ ] Static checks and dependency review pass.
+
+The latest verified Windows-runner idle sample was 0% CPU over 8 seconds, 111.81 MB working set, and 46.24 MB private memory after an 11-second warm-up. This is a CI-runner baseline only, not a measurement of the target laptop.
 - [x] Self-contained package requirements and per-user installation steps are documented.
 
 ## Runtime gates on real Windows hardware
