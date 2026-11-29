@@ -47,6 +47,22 @@ public sealed class AppSearchEngineTests
     }
 
     [Fact]
+    public void FuzzySearchSupportsApplicationAbbreviations()
+    {
+        var results = AppSearchEngine.Search(Apps, "vsc");
+        Assert.Single(results);
+        Assert.Equal("Visual Studio Code", results[0].Name);
+    }
+
+    [Fact]
+    public void NameMatchesRankAheadOfGroupMatches()
+    {
+        var results = AppSearchEngine.Search(Apps, "Chrome");
+        Assert.Equal("Chrome Remote Desktop", results[0].Name);
+        Assert.Equal("Google Chrome", results[1].Name);
+    }
+
+    [Fact]
     public void NoMatchReturnsEmptyResults()
     {
         Assert.Empty(AppSearchEngine.Search(Apps, "definitely-not-installed"));
