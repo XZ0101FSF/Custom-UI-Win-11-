@@ -1,5 +1,5 @@
-using System.Diagnostics;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using CustomShell.Models;
@@ -12,68 +12,103 @@ public sealed class WindowCatalogService
     private const uint GwOwner = 4;
     private const int SwRestore = 9;
     private static readonly uint CurrentProcessId = (uint)Environment.ProcessId;
+    private static readonly HashSet<string> ShellWindowClasses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Progman",
+        "WorkerW",
+        "Shell_TrayWnd",
+        "Shell_SecondaryTrayWnd"
+    };
 
     public IReadOnlyList<DesktopWindow> GetVisibleWindows()
     {
         var windows = new List<DesktopWindow>();
-
-        EnumWindows((handle, lParam) =>
+        EnumWindowsProc callback = (handle, _) =>
         {
-            if (!IsWindowVisible(handle) || GetWindow(handle, GwOwner) != IntPtr.Zero)
-                return true;
-
-            var titleLength = GetWindowTextLength(handle);
-            if (titleLength <= 0)
-                return true;
-
-            var titleBuffer = new StringBuilder(titleLength + 1);
-            _ = GetWindowText(handle, titleBuffer, titleBuffer.Capacity);
-            var title = titleBuffer.ToString().Trim();
-            if (title.Length == 0)
-                return true;
-
-            _ = GetWindowThreadProcessId(handle, out var processId);
-            if (processId == CurrentProcessId)
-                return true;
-
-            string processName;
-            var executablePath = string.Empty;
+            // Exceptions must never escape a managed callback invoked by user32.
+            // An exception crossing this unmanaged boundary can terminate the process.
             try
             {
-                using var process = Process.GetProcessById((int)processId);
-                processName = process.ProcessName;
+                if (!IsWindowVisible(handle) || GetWindow(handle, GwOwner) != IntPtr.Zero)
+                    return true;
+
+                var classBuffer = new StringBuilder(128);
+                _ = GetClassName(handle, classBuffer, classBuffer.Capacity);
+                if (ShellWindowClasses.Contains(classBuffer.ToString()))
+                    return true;
+
+                var titleLength = GetWindowTextLength(handle);
+                if (titleLength <= 0)
+                    return true;
+
+                var titleBuffer = new StringBuilder(Math.Min(titleLength + 1, 4096));
+                _ = GetWindowText(handle, titleBuffer, titleBuffer.Capacity);
+                var title = titleBuffer.ToString().Trim();
+                if (title.Length == 0)
+                    return true;
+
+                _ = GetWindowThreadProcessId(handle, out var processId);
+                if (processId == 0 || processId == CurrentProcessId)
+                    return true;
+
                 try
                 {
-                    executablePath = process.MainModule?.FileName ?? string.Empty;
+                    using var process = Process.GetProcessById((int)processId);
+                    var processName = process.ProcessName;
+                    var executablePath = string.Empty;
+
+                    try
+                    {
+                        executablePath = process.MainModule?.FileName ?? string.Empty;
+                    }
+                    catch (Win32Exception)
+                    {
+                        // Protected/system processes may not expose their executable path.
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // The process may exit while its window is being enumerated.
+                    }
+                    catch (NotSupportedException)
+                    {
+                        // Some process implementations do not expose a main module.
+                    }
+
+                    windows.Add(new DesktopWindow(handle, title, processName, executablePath));
                 }
-                catch (Win32Exception)
+                catch (ArgumentException)
                 {
-                    // Protected/system processes may not expose their executable path.
+                    // The process may exit between window enumeration and process lookup.
                 }
                 catch (InvalidOperationException)
                 {
-                    // The process may exit while its window is being enumerated.
+                    // The process may be terminating.
                 }
-            }
-            catch (ArgumentException)
-            {
-                return true;
-            }
-            catch (InvalidOperationException)
-            {
-                return true;
-            }
-            catch (Win32Exception)
-            {
-                return true;
-            }
+                catch (Win32Exception)
+                {
+                    // Access to a protected/system process may be denied.
+                }
 
-            windows.Add(new DesktopWindow(handle, title, processName, executablePath));
-            return true;
-        }, IntPtr.Zero);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Skipping an inaccessible desktop window: {ex.Message}");
+                return true;
+            }
+        };
+
+        try
+        {
+            _ = EnumWindows(callback, IntPtr.Zero);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Windows enumeration failed: {ex.Message}");
+        }
 
         // EnumWindows returns top-level windows in z-order; retain that order so
-        // snap actions target the foremost non-shell app window first.
+        // snap actions target the foremost eligible application window first.
         return windows;
     }
 
@@ -104,6 +139,9 @@ public sealed class WindowCatalogService
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetWindow(IntPtr handle, uint command);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern int GetClassName(IntPtr handle, StringBuilder className, int maxCount);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern int GetWindowText(IntPtr handle, StringBuilder text, int maxCount);
