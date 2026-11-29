@@ -20,8 +20,8 @@ public sealed class ShellSettings
     public double DockScale { get; set; } = 1.0;
     public double TopBarScale { get; set; } = 1.0;
     public double FontScale { get; set; } = 1.0;
-    public double DockOpacity { get; set; } = 0.88;
-    public double TopBarOpacity { get; set; } = 0.91;
+    public double DockOpacity { get; set; } = 1.0;
+    public double TopBarOpacity { get; set; } = 1.0;
     public DockAlignmentOption DockAlignment { get; set; } = DockAlignmentOption.Center;
     public List<PinnedAppInfo> PinnedApps { get; set; } = PinnedAppInfo.CreateDefaults();
 }
