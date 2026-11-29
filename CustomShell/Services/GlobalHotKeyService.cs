@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 
@@ -33,10 +34,18 @@ public sealed class GlobalHotKeyService : IDisposable
 
     private IntPtr WindowProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (message == WmHotKey && wParam.ToInt32() == _hotKeyId)
+        if (message != WmHotKey || wParam.ToInt32() != _hotKeyId)
+            return IntPtr.Zero;
+
+        // Do not allow exceptions to cross the native window-procedure boundary.
+        handled = true;
+        try
         {
-            handled = true;
             _callback();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Global hotkey {_hotKeyId} callback failed: {ex}");
         }
 
         return IntPtr.Zero;
