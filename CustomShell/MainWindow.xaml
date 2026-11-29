@@ -4,7 +4,7 @@
         Title="Custom Shell" Width="880" Height="112"
         WindowStyle="None" ResizeMode="NoResize"
         AllowsTransparency="True" Background="Transparent"
-        ShowInTaskbar="False" Topmost="True"
+        ShowInTaskbar="False" Topmost="True" ShowActivated="False"
         Loaded="Window_Loaded" Closed="Window_Closed">
     <Window.Resources>
         <Style x:Key="DockButton" TargetType="Button">
