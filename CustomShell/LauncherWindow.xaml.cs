@@ -1,3 +1,4 @@
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
