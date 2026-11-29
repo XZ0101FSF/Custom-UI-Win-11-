@@ -23,23 +23,39 @@
                         Background="#26313F" Foreground="#DCE5F2" BorderThickness="0" FontSize="10"/>
             </StackPanel>
 
-            <Button Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Width="250" Height="32" Padding="12,3" Click="OpenLauncher_Click"
-                    Background="#090C12" BorderBrush="#293342" BorderThickness="1">
-                <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Button.Template>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="⌕" FontSize="15" Foreground="#A9C9F4" Margin="0,0,7,0"/>
-                    <TextBlock Text="Search apps and actions" FontSize="10" Foreground="#C5CEDB" VerticalAlignment="Center"/>
-                    <TextBlock Text="  Ctrl Alt Space" FontSize="9" Foreground="#78869B" VerticalAlignment="Center"/>
-                </StackPanel>
-            </Button>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Button Width="190" Height="32" Padding="12,3" Click="OpenLauncher_Click"
+                        Background="#090C12" BorderBrush="#293342" BorderThickness="1">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Text="⌕" FontSize="15" Foreground="#A9C9F4" Margin="0,0,7,0"/>
+                        <TextBlock Text="Search apps" FontSize="10" Foreground="#C5CEDB" VerticalAlignment="Center"/>
+                        <TextBlock Text="  Ctrl Alt Space" FontSize="9" Foreground="#78869B" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Width="86" Height="32" Margin="7,0,0,0" Padding="8,3" Click="ToggleMedia_Click"
+                        Background="#090C12" BorderBrush="#293342" BorderThickness="1">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Text="♫" FontSize="14" Foreground="#B7D5FF" Margin="0,0,5,0"/>
+                        <TextBlock Text="MEDIA" FontSize="9" FontWeight="Bold" Foreground="#DCE5F2" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <TextBlock x:Name="MemoryText" Text="RAM --" FontSize="9" Foreground="#AAB6C7" VerticalAlignment="Center" Margin="0,0,12,0"/>
