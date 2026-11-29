@@ -38,6 +38,31 @@ jobs:
       - name: Publish Windows x64 build
         run: dotnet publish CustomShell/CustomShell.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true --output artifacts/CustomShell-win-x64
 
+      - name: Desktop startup smoke test
+        shell: pwsh
+        run: |
+          $appPath = Join-Path $env:GITHUB_WORKSPACE "artifacts/CustomShell-win-x64/CustomShell.exe"
+          if (-not (Test-Path $appPath)) {
+            throw "Published executable was not found: $appPath"
+          }
+
+          $process = Start-Process -FilePath $appPath -WorkingDirectory (Split-Path $appPath) -PassThru
+          try {
+            Start-Sleep -Seconds 8
+            $process.Refresh()
+            if ($process.HasExited) {
+              throw "Custom Shell exited during startup smoke test (exit code $($process.ExitCode))."
+            }
+
+            Write-Host "Custom Shell remained running for the startup smoke-test window."
+          }
+          finally {
+            $process.Refresh()
+            if (-not $process.HasExited) {
+              Stop-Process -Id $process.Id -Force
+            }
+          }
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
