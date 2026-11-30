@@ -52,7 +52,7 @@
                     <Button Content="Bluetooth" Click="Bluetooth_Click" Style="{StaticResource ActionTile}"/>
                     <Button Content="Sound" Click="Sound_Click" Style="{StaticResource ActionTile}"/>
                     <Button Content="Display" Click="Display_Click" Style="{StaticResource ActionTile}"/>
-                    <Button Content="Notifications" Click="Notifications_Click" Style="{StaticResource ActionTile}"/>
+                    <Button Content="Notification Center  ·  Win + N" Click="Notifications_Click" Style="{StaticResource ActionTile}"/>
                     <Button Content="Power &amp; Battery" Click="Power_Click" Style="{StaticResource ActionTile}"/>
                 </UniformGrid>
 
