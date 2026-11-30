@@ -56,7 +56,11 @@ public partial class ControlCenterWindow : Window
     private void Bluetooth_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:bluetooth");
     private void Sound_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:sound");
     private void Display_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:display");
-    private void Notifications_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:notifications");
+    private void Notifications_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        DesktopNavigationService.OpenNotifications();
+    }
     private void Power_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:powersleep");
 
     private void TwoColumns_Click(object sender, RoutedEventArgs e) => ApplyLayout(2);
