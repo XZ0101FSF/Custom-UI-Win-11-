@@ -467,7 +467,8 @@ public partial class MainWindow : Window
         {
             Name = app.Name,
             Target = app.ShortcutPath,
-            IconPath = app.ShortcutPath
+            Arguments = app.LaunchArguments,
+            IconPath = string.IsNullOrWhiteSpace(app.IconPath) ? app.ShortcutPath : app.IconPath
         });
 
         SavePinnedApps(pins);
