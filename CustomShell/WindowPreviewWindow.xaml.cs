@@ -1,3 +1,4 @@
+using Point = System.Windows.Point;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;

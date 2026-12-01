@@ -1,3 +1,13 @@
+using Application = System.Windows.Application;
+using Button = System.Windows.Controls.Button;
+using MenuItem = System.Windows.Controls.MenuItem;
+using MessageBox = System.Windows.MessageBox;
+using DragDropEffects = System.Windows.DragDropEffects;
+using DataFormats = System.Windows.DataFormats;
+using Point = System.Windows.Point;
+using DragEventArgs = System.Windows.DragEventArgs;
+using Color = System.Windows.Media.Color;
+using ColorConverter = System.Windows.Media.ColorConverter;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
@@ -26,11 +36,15 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _previewCloseTimer = new();
     private readonly DispatcherTimer _autoHideTimer = new();
     private DockRevealWindow? _dockReveal;
+    private TrayIconService? _trayIcon;
     private int _openDockContextMenus;
     private WindowPreviewWindow? _windowPreview;
     private PinnedAppInfo? _draggedPinnedApp;
     private Point _pinnedDragStart;
     private bool _ignoreNextPinnedClick;
+    private bool _lastShowRunningApps = ShellSettingsService.Current.ShowRunningApps;
+    private bool _lastAutoHideDock = ShellSettingsService.Current.AutoHideDock;
+    private bool _lastShowTrayIcon = ShellSettingsService.Current.ShowTrayIcon;
 
     public MainWindow()
     {
@@ -75,6 +89,7 @@ public partial class MainWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        AcrylicBackdropService.Apply(this);
         ShellDiagnostics.Write("MainWindow: Loaded event entered");
         WindowAnimationService.PopIn(this, 0.98, 220);
         ShellDiagnostics.Write("MainWindow: entrance animation configured");
@@ -84,6 +99,7 @@ public partial class MainWindow : Window
 
         ShellDiagnostics.Write("MainWindow: showing top bar");
         _topBar.Show();
+        UpdateTrayIcon();
         ShellDiagnostics.Write("MainWindow: top bar Show returned");
         UpdateWindowPolling();
         UpdateAutoHideDock();
@@ -124,16 +140,70 @@ public partial class MainWindow : Window
 
         foreach (var hotKey in _hotKeys)
             hotKey.Dispose();
+        _trayIcon?.Dispose();
+        _trayIcon = null;
         _topBar.Close();
     }
 
     private void SettingsChanged(object? sender, EventArgs e)
     {
-        RefreshPinnedApps();
-        UpdateWindowPolling();
-        UpdateAutoHideDock();
+        var savedPins = ShellSettingsService.Current.PinnedApps;
+        var pinsChanged = _pinnedApps.Count != savedPins.Count ||
+            !_pinnedApps.Select(app => app.Target).SequenceEqual(
+                savedPins.Select(app => app.Target), StringComparer.OrdinalIgnoreCase);
+        if (pinsChanged)
+            RefreshPinnedApps();
+
+        var settings = ShellSettingsService.Current;
+        if (settings.ShowTrayIcon != _lastShowTrayIcon)
+        {
+            _lastShowTrayIcon = settings.ShowTrayIcon;
+            UpdateTrayIcon();
+        }
+        if (settings.ShowRunningApps != _lastShowRunningApps)
+        {
+            _lastShowRunningApps = settings.ShowRunningApps;
+            UpdateWindowPolling();
+        }
+        if (settings.AutoHideDock != _lastAutoHideDock)
+        {
+            _lastAutoHideDock = settings.AutoHideDock;
+            UpdateAutoHideDock();
+        }
+
         ApplyDockAppearance();
+        ResizeDock();
     }
+
+
+    private void UpdateTrayIcon()
+    {
+        if (ShellSettingsService.Current.ShowTrayIcon)
+        {
+            _trayIcon ??= new TrayIconService(ShowShellFromTray, HideShellToTray, ExitFromTray);
+        }
+        else
+        {
+            _trayIcon?.Dispose();
+            _trayIcon = null;
+        }
+    }
+
+    private void ShowShellFromTray()
+    {
+        if (!IsVisible) Show();
+        if (!_topBar.IsVisible) _topBar.Show();
+        Activate();
+    }
+
+    private void HideShellToTray()
+    {
+        Hide();
+        _topBar.Hide();
+        _dockReveal?.Hide();
+    }
+
+    private void ExitFromTray() => Application.Current.Shutdown();
 
     private void ApplyDockAppearance()
     {
@@ -142,7 +212,66 @@ public partial class MainWindow : Window
         DockSurface.RenderTransformOrigin = new Point(0.5, 0.5);
         DockSurface.RenderTransform = new ScaleTransform(scale, scale);
         DockSurface.Opacity = settings.DockOpacity;
+        DockSurface.CornerRadius = new CornerRadius(settings.DockCornerRadius);
+        DockSurface.BorderBrush = new SolidColorBrush(ParseAccent(settings.AccentColor));
+        ApplyTaggedSize(DockSurface, "DockIcon", settings.DockIconSize);
+        ApplyTaggedSize(DockSurface, "DockIconImage", settings.DockIconSize);
+        ApplyTaggedMargin(DockSurface, settings.DockItemSpacing);
         VisualScaleService.ApplyTextScale(DockSurface, settings.FontScale);
+        ApplyTaggedVisibility(DockSurface, "DockLabel", settings.ShowDockLabels);
+        ApplyTaggedVisibility(DockSurface, "RunningLabel", settings.ShowRunningLabels);
+    }
+
+
+    private static Color ParseAccent(string value)
+    {
+        try { return (Color)ColorConverter.ConvertFromString(value); }
+        catch { return Color.FromRgb(156, 203, 255); }
+    }
+
+    private static void ApplyTaggedSize(DependencyObject parent, string tag, double size)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is FrameworkElement element && string.Equals(element.Tag as string, tag, StringComparison.Ordinal))
+            { element.Width = size; element.Height = size; }
+            ApplyTaggedSize(child, tag, size);
+        }
+    }
+
+    private static void ApplyTaggedMargin(DependencyObject parent, double spacing)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is Button button && button.Tag is PinnedAppInfo) button.Margin = new Thickness(spacing, 3, spacing, 3);
+            ApplyTaggedMargin(child, spacing);
+        }
+    }
+
+    private void DockItem_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!ShellSettingsService.Current.ShowDockMagnification || sender is not FrameworkElement element) return;
+        var scale = ShellSettingsService.Current.DockMagnificationScale;
+        element.RenderTransformOrigin = new Point(0.5, 0.5);
+        element.RenderTransform = new ScaleTransform(scale, scale);
+    }
+
+    private void DockItem_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (sender is FrameworkElement element) element.RenderTransform = Transform.Identity;
+    }
+
+    private static void ApplyTaggedVisibility(DependencyObject parent, string tag, bool visible)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is FrameworkElement element && string.Equals(element.Tag as string, tag, StringComparison.Ordinal))
+                element.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            ApplyTaggedVisibility(child, tag, visible);
+        }
     }
 
     private void UpdateWindowPolling()
@@ -323,7 +452,8 @@ public partial class MainWindow : Window
     {
         var current = ShellSettingsService.Current;
         if (current.PinnedApps.Any(pin =>
-                string.Equals(pin.Target, app.ShortcutPath, StringComparison.OrdinalIgnoreCase)))
+                string.Equals(pin.Target, app.ShortcutPath, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(pin.Arguments, app.LaunchArguments, StringComparison.OrdinalIgnoreCase)))
             return;
 
         if (current.PinnedApps.Count >= MaxPinnedApps)
@@ -338,7 +468,8 @@ public partial class MainWindow : Window
         {
             Name = app.Name,
             Target = app.ShortcutPath,
-            IconPath = app.ShortcutPath
+            Arguments = app.LaunchArguments,
+            IconPath = string.IsNullOrWhiteSpace(app.IconPath) ? app.ShortcutPath : app.IconPath
         });
 
         SavePinnedApps(pins);
@@ -393,6 +524,24 @@ public partial class MainWindow : Window
             ShowSystemStatus = current.ShowSystemStatus,
             ShowMediaIsland = current.ShowMediaIsland,
             ShowClock = current.ShowClock,
+            ShowDate = current.ShowDate,
+            ShowCpu = current.ShowCpu,
+            ShowMemory = current.ShowMemory,
+            ShowBattery = current.ShowBattery,
+            ShowDockLabels = current.ShowDockLabels,
+            ShowRunningLabels = current.ShowRunningLabels,
+            ShowBranding = current.ShowBranding,
+            ShowSearch = current.ShowSearch,
+            ShowNotificationsButton = current.ShowNotificationsButton,
+            ShowControlCenterButton = current.ShowControlCenterButton,
+            ShowTrayIcon = current.ShowTrayIcon,
+            LaunchAtStartup = current.LaunchAtStartup,
+            ShowDockMagnification = current.ShowDockMagnification,
+            DockIconSize = current.DockIconSize,
+            DockCornerRadius = current.DockCornerRadius,
+            DockMagnificationScale = current.DockMagnificationScale,
+            DockItemSpacing = current.DockItemSpacing,
+            AccentColor = current.AccentColor,
             DockAlignment = current.DockAlignment,
             AutoHideDock = current.AutoHideDock,
             DockScale = current.DockScale,
@@ -542,6 +691,7 @@ public partial class MainWindow : Window
 
     private void RunningWindow_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
+        DockItem_MouseEnter(sender, e);
         if (sender is not FrameworkElement { Tag: IntPtr handle } button || handle == IntPtr.Zero)
             return;
 
@@ -563,8 +713,11 @@ public partial class MainWindow : Window
         preview.Present(handle, window.Title, buttonCenter);
     }
 
-    private void RunningWindow_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) =>
+    private void RunningWindow_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        DockItem_MouseLeave(sender, e);
         ScheduleWindowPreviewClose();
+    }
 
     private WindowPreviewWindow GetWindowPreview()
     {

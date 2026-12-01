@@ -1,3 +1,5 @@
+using MessageBox = System.Windows.MessageBox;
+using Application = System.Windows.Application;
 using System.Diagnostics;
 using System.Windows;
 using CustomShell.Services;
@@ -29,6 +31,7 @@ public partial class ControlCenterWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        AcrylicBackdropService.Apply(this);
         var workArea = SystemParameters.WorkArea;
         Left = workArea.Right - Width - 12;
         Top = workArea.Top + 54;
@@ -54,7 +57,11 @@ public partial class ControlCenterWindow : Window
     private void Bluetooth_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:bluetooth");
     private void Sound_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:sound");
     private void Display_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:display");
-    private void Notifications_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:notifications");
+    private void Notifications_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        DesktopNavigationService.OpenNotifications();
+    }
     private void Power_Click(object sender, RoutedEventArgs e) => OpenSettings("ms-settings:powersleep");
 
     private void TwoColumns_Click(object sender, RoutedEventArgs e) => ApplyLayout(2);

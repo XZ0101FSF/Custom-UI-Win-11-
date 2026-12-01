@@ -1,11 +1,11 @@
 namespace CustomShell.Services;
 
-/// <summary>Small bounded in-memory percentage history buffer for visible mini charts.</summary>
+/// <summary>Bounded in-memory percentage history buffer for visible system metric charts.</summary>
 public sealed class MetricHistoryBuffer
 {
     private readonly Queue<double> _samples = new();
 
-    public MetricHistoryBuffer(int capacity = 20)
+    public MetricHistoryBuffer(int capacity = 300)
     {
         if (capacity < 2)
             throw new ArgumentOutOfRangeException(nameof(capacity), "History capacity must be at least two samples.");

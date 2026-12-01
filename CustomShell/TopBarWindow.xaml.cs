@@ -1,3 +1,5 @@
+using Point = System.Windows.Point;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
 using CustomShell.Services;
@@ -11,6 +13,15 @@ public partial class TopBarWindow : Window
     private readonly DispatcherTimer _clockTimer = new();
     private readonly DispatcherTimer _systemTimer = new();
     private readonly DispatcherTimer _mediaRefreshDebounceTimer = new();
+    private readonly DispatcherTimer _autoHideTimer = new();
+    private DateTime? _pointerOutsideSince;
+    private bool _topBarHidden;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint { public int X; public int Y; }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetCursorPos(out NativePoint point);
     private bool _refreshingMediaIsland;
     private MediaPopupWindow? _mediaPopup;
     private ControlCenterWindow? _controlCenter;
@@ -33,6 +44,8 @@ public partial class TopBarWindow : Window
 
         _mediaRefreshDebounceTimer.Interval = TimeSpan.FromMilliseconds(300);
         _mediaRefreshDebounceTimer.Tick += MediaRefreshDebounceTimer_Tick;
+        _autoHideTimer.Interval = TimeSpan.FromMilliseconds(180);
+        _autoHideTimer.Tick += AutoHideTimer_Tick;
         _media.SnapshotInvalidated += Media_SnapshotInvalidated;
     }
 
@@ -40,13 +53,14 @@ public partial class TopBarWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        AcrylicBackdropService.Apply(this);
         ShellDiagnostics.Write("TopBar: Loaded event entered");
         WindowAnimationService.PopIn(this, 0.99, 220);
         ShellDiagnostics.Write("TopBar: entrance animation configured");
         var workArea = SystemParameters.WorkArea;
-        Left = workArea.Left;
-        Top = workArea.Top;
-        Width = workArea.Width;
+        Width = Math.Min(1180, Math.Max(760, workArea.Width - 40));
+        Left = workArea.Left + (workArea.Width - Width) / 2;
+        Top = workArea.Top + 10;
         ShellDiagnostics.Write("TopBar: positioned on work area");
         UpdateClock();
         ShellDiagnostics.Write("TopBar: clock updated");
@@ -54,6 +68,7 @@ public partial class TopBarWindow : Window
         ShellSettingsService.SettingsChanged += SettingsChanged;
         UpdateStatusVisibility();
         ApplyAppearance();
+        UpdateTopBarAutoHide();
         _ = StartMediaMonitoringAsync();
         ShellDiagnostics.Write("TopBar: Loaded event completed");
     }
@@ -63,6 +78,7 @@ public partial class TopBarWindow : Window
         _clockTimer.Stop();
         _systemTimer.Stop();
         _mediaRefreshDebounceTimer.Stop();
+        _autoHideTimer.Stop();
         _media.SnapshotInvalidated -= Media_SnapshotInvalidated;
         _media.StopMonitoring();
         _mediaPopup?.Close();
@@ -182,6 +198,69 @@ public partial class TopBarWindow : Window
     {
         UpdateStatusVisibility();
         ApplyAppearance();
+        UpdateTopBarAutoHide();
+    }
+
+    private void UpdateTopBarAutoHide()
+    {
+        if (ShellSettingsService.Current.AutoHideTopBar)
+        {
+            _autoHideTimer.Start();
+        }
+        else
+        {
+            _autoHideTimer.Stop();
+            _pointerOutsideSince = null;
+            RevealTopBar();
+        }
+    }
+
+    private void AutoHideTimer_Tick(object? sender, EventArgs e)
+    {
+        if (!ShellSettingsService.Current.AutoHideTopBar || !GetCursorPos(out var cursor))
+            return;
+
+        var workArea = SystemParameters.WorkArea;
+        if (cursor.Y <= workArea.Top + 3)
+        {
+            RevealTopBar();
+            _pointerOutsideSince = null;
+            return;
+        }
+
+        if (_topBarHidden)
+            return;
+
+        var pointerOverBar = cursor.X >= Left && cursor.X <= Left + Width &&
+            cursor.Y >= Top && cursor.Y <= Top + Height;
+        var panelOpen = (_mediaPopup?.IsVisible ?? false) || (_controlCenter?.IsVisible ?? false) ||
+            (_calendar?.IsVisible ?? false) || (_settings?.IsVisible ?? false) ||
+            (_missionControl?.IsVisible ?? false);
+
+        if (pointerOverBar || panelOpen)
+        {
+            _pointerOutsideSince = null;
+            return;
+        }
+
+        _pointerOutsideSince ??= DateTime.UtcNow;
+        if (DateTime.UtcNow - _pointerOutsideSince.Value >= TimeSpan.FromMilliseconds(850))
+            HideTopBar();
+    }
+
+    private void HideTopBar()
+    {
+        if (_topBarHidden) return;
+        var workArea = SystemParameters.WorkArea;
+        Top = workArea.Top - Height + 4;
+        _topBarHidden = true;
+    }
+
+    private void RevealTopBar()
+    {
+        if (!_topBarHidden) return;
+        Top = SystemParameters.WorkArea.Top + 10;
+        _topBarHidden = false;
     }
 
     private void ApplyAppearance()
@@ -191,18 +270,23 @@ public partial class TopBarWindow : Window
         TopBarSurface.RenderTransformOrigin = new Point(0.5, 0.5);
         TopBarSurface.RenderTransform = new System.Windows.Media.ScaleTransform(scale, scale);
         TopBarSurface.Opacity = settings.TopBarOpacity;
+        try { TopBarSurface.BorderBrush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(settings.AccentColor)); } catch { }
         VisualScaleService.ApplyTextScale(TopBarSurface, settings.FontScale);
         MediaIslandSurface.Visibility = settings.ShowMediaIsland ? Visibility.Visible : Visibility.Collapsed;
         ClockSurface.Visibility = settings.ShowClock ? Visibility.Visible : Visibility.Collapsed;
+        DateText.Visibility = settings.ShowDate ? Visibility.Visible : Visibility.Collapsed;
+        BrandingSurface.Visibility = settings.ShowBranding ? Visibility.Visible : Visibility.Collapsed;
+        SearchSurface.Visibility = settings.ShowSearch ? Visibility.Visible : Visibility.Collapsed;
+        NotificationsButton.Visibility = settings.ShowNotificationsButton ? Visibility.Visible : Visibility.Collapsed;
+        ControlCenterButton.Visibility = settings.ShowControlCenterButton ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateStatusVisibility()
     {
         var enabled = ShellSettingsService.Current.ShowSystemStatus;
-        var visible = enabled ? Visibility.Visible : Visibility.Collapsed;
-        CpuText.Visibility = visible;
-        MemoryText.Visibility = visible;
-        BatteryText.Visibility = visible;
+        CpuText.Visibility = enabled && ShellSettingsService.Current.ShowCpu ? Visibility.Visible : Visibility.Collapsed;
+        MemoryText.Visibility = enabled && ShellSettingsService.Current.ShowMemory ? Visibility.Visible : Visibility.Collapsed;
+        BatteryText.Visibility = enabled && ShellSettingsService.Current.ShowBattery ? Visibility.Visible : Visibility.Collapsed;
 
         if (!IsLoaded)
             return;

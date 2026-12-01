@@ -7,8 +7,8 @@
         AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True"
         Loaded="Window_Loaded" KeyDown="Window_KeyDown">
-    <Border CornerRadius="24" Background="#F01B202B" BorderBrush="#48FFFFFF" BorderThickness="1" Padding="20">
-        <Border.Effect><DropShadowEffect BlurRadius="32" ShadowDepth="8" Opacity="0.4" Color="#000000"/></Border.Effect>
+    <Border CornerRadius="24" Background="#D0101926" BorderBrush="#75FFFFFF" BorderThickness="1" Padding="20">
+        <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="10" Opacity="0.52" Color="#000000"/></Border.Effect>
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -22,12 +22,12 @@
                     <TextBlock Text="Mission Control" FontSize="24" FontWeight="SemiBold" Foreground="#F4F7FC" Margin="0,3,0,0"/>
                 </StackPanel>
                 <Button Content="×" Click="Close_Click" DockPanel.Dock="Right" Width="30" Height="28"
-                        Background="#293443" Foreground="#EAF0F8" BorderThickness="0" FontSize="16"/>
+                        Background="#29384B" Foreground="#EAF0F8" BorderThickness="0" FontSize="16"/>
             </DockPanel>
             <DockPanel Grid.Row="1" Margin="0,0,0,12">
                 <TextBlock x:Name="WindowCount" Text="0 windows" FontSize="10" Foreground="#9AA8BA" VerticalAlignment="Center"/>
                 <Button Content="Refresh" Click="Refresh_Click" DockPanel.Dock="Right" Padding="12,5"
-                        Background="#293443" Foreground="#DCE5F2" BorderThickness="0" FontSize="10"/>
+                        Background="#29384B" Foreground="#EAF0F8" BorderThickness="0" FontSize="10"/>
             </DockPanel>
             <ListBox x:Name="WindowsList" Grid.Row="2" Background="Transparent" BorderThickness="0"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -46,7 +46,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="RowSurface" Property="Background" Value="#25FFFFFF"/>
+                                            <Setter TargetName="RowSurface" Property="Background" Value="#34465F"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>

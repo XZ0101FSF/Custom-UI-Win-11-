@@ -33,6 +33,12 @@ if (Get-Process -Name "CustomShell" -ErrorAction SilentlyContinue) {
     throw "Custom Shell is running. Exit it from Control Center before uninstalling."
 }
 
+# Remove only this application's optional per-user sign-in entry.
+$startupRunKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+if (Test-Path -LiteralPath $startupRunKey) {
+    Remove-ItemProperty -LiteralPath $startupRunKey -Name "CustomShell" -ErrorAction SilentlyContinue
+}
+
 if (-not $Force) {
     $answer = Read-Host "Remove Custom Shell from this Windows user? (Y/N)"
     if ($answer -notin @("Y", "y", "YES", "yes")) {

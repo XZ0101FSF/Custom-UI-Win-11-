@@ -3,13 +3,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="292" Height="202"
         WindowStyle="None" ResizeMode="NoResize"
-        Background="#F0181E29"
+        Background="#D0101926"
         ShowInTaskbar="False" Topmost="True" ShowActivated="False"
         Focusable="False"
         MouseEnter="Window_MouseEnter" MouseLeave="Window_MouseLeave"
         Closed="Window_Closed">
     <Border CornerRadius="18" Background="#F0181E29"
-            BorderBrush="#55FFFFFF" BorderThickness="1" Padding="11">
+            BorderBrush="#75FFFFFF" BorderThickness="1" Padding="11">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>

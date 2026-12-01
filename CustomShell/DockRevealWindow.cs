@@ -1,3 +1,4 @@
+using Color = System.Windows.Media.Color;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;

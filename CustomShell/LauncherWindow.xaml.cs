@@ -1,3 +1,5 @@
+using MessageBox = System.Windows.MessageBox;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,15 +23,9 @@ public partial class LauncherWindow : Window
     public async void Present()
     {
         var shouldAnimate = !IsVisible;
-        try
-        {
-            await _catalog.LoadAsync();
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Application catalog load failed: {ex.Message}");
-        }
 
+        // Show the launcher immediately. Packaged-app enumeration may take a few seconds,
+        // so never make the user wait on the catalog before presenting the search surface.
         SearchBox.Clear();
         RefreshResults();
         Show();
@@ -39,6 +35,17 @@ public partial class LauncherWindow : Window
         Activate();
         SearchBox.Focus();
         Keyboard.Focus(SearchBox);
+
+        try
+        {
+            await _catalog.LoadAsync();
+            if (IsVisible)
+                RefreshResults();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Application catalog load failed: {ex.Message}");
+        }
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -71,7 +78,7 @@ public partial class LauncherWindow : Window
             if (app.Icon is not null)
                 continue;
 
-            var icon = await Task.Run(() => ShellIconService.GetIcon(app.ShortcutPath));
+            var icon = await Task.Run(() => ShellIconService.GetIcon(string.IsNullOrWhiteSpace(app.IconPath) ? app.ShortcutPath : app.IconPath));
             if (icon is not null)
                 app.Icon = icon;
         }
@@ -126,6 +133,7 @@ public partial class LauncherWindow : Window
             Process.Start(new ProcessStartInfo
             {
                 FileName = app.ShortcutPath,
+                Arguments = app.LaunchArguments,
                 UseShellExecute = true
             });
             Hide();
