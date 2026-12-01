@@ -174,5 +174,20 @@ public partial class SettingsWindow : Window
         }
     }
 
+    private void Header_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
+            DragMove();
+    }
+
+    private void Window_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Escape)
+        {
+            Hide();
+            e.Handled = true;
+        }
+    }
+
     private void Close_Click(object sender, RoutedEventArgs e) => Hide();
 }
