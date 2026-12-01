@@ -12,4 +12,35 @@ public sealed class ShellSettingsDefaultsTests
 
         Assert.False(settings.AutoHideDock);
     }
+
+    [Fact]
+    public void TopBarAutoHideIsDisabledByDefault()
+    {
+        var settings = new ShellSettings();
+
+        Assert.False(settings.AutoHideTopBar);
+    }
+
+    [Fact]
+    public void DockAndTopBarAutoHideAreIndependent()
+    {
+        var settings = new ShellSettings { AutoHideDock = true };
+
+        Assert.True(settings.AutoHideDock);
+        Assert.False(settings.AutoHideTopBar);
+
+        settings.AutoHideTopBar = true;
+
+        Assert.True(settings.AutoHideDock);
+        Assert.True(settings.AutoHideTopBar);
+    }
+
+    [Fact]
+    public void StartupAndTrayRemainOptIn()
+    {
+        var settings = new ShellSettings();
+
+        Assert.False(settings.LaunchAtStartup);
+        Assert.False(settings.ShowTrayIcon);
+    }
 }
