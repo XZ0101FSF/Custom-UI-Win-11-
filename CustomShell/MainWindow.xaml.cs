@@ -42,6 +42,9 @@ public partial class MainWindow : Window
     private PinnedAppInfo? _draggedPinnedApp;
     private Point _pinnedDragStart;
     private bool _ignoreNextPinnedClick;
+    private bool _lastShowRunningApps = ShellSettingsService.Current.ShowRunningApps;
+    private bool _lastAutoHideDock = ShellSettingsService.Current.AutoHideDock;
+    private bool _lastShowTrayIcon = ShellSettingsService.Current.ShowTrayIcon;
 
     public MainWindow()
     {
@@ -151,9 +154,23 @@ public partial class MainWindow : Window
         if (pinsChanged)
             RefreshPinnedApps();
 
-        UpdateTrayIcon();
-        UpdateWindowPolling();
-        UpdateAutoHideDock();
+        var settings = ShellSettingsService.Current;
+        if (settings.ShowTrayIcon != _lastShowTrayIcon)
+        {
+            _lastShowTrayIcon = settings.ShowTrayIcon;
+            UpdateTrayIcon();
+        }
+        if (settings.ShowRunningApps != _lastShowRunningApps)
+        {
+            _lastShowRunningApps = settings.ShowRunningApps;
+            UpdateWindowPolling();
+        }
+        if (settings.AutoHideDock != _lastAutoHideDock)
+        {
+            _lastAutoHideDock = settings.AutoHideDock;
+            UpdateAutoHideDock();
+        }
+
         ApplyDockAppearance();
         ResizeDock();
     }
