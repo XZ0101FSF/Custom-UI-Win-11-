@@ -119,7 +119,7 @@ public sealed class AppCatalogService
             StartInfo = new ProcessStartInfo
             {
                 FileName = "powershell.exe",
-                Arguments = "-NoLogo -NoProfile -NonInteractive -Command \"Get-StartApps | Select-Object Name, AppID | ConvertTo-Json -Compress\"",
+                Arguments = "-NoLogo -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding; Get-StartApps | Select-Object Name, AppID | ConvertTo-Json -Compress\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
