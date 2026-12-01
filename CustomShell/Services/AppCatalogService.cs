@@ -27,7 +27,14 @@ public sealed class AppCatalogService
     public Task LoadAsync(CancellationToken cancellationToken = default)
     {
         lock (_sync)
+        {
+            // A cancelled or failed scan must not permanently poison this catalog.
+            // The next launcher open can retry with a fresh task.
+            if (_loadTask is { IsCanceled: true } or { IsFaulted: true })
+                _loadTask = null;
+
             return _loadTask ??= Task.Run(() => LoadCore(cancellationToken), cancellationToken);
+        }
     }
 
     public IReadOnlyList<LaunchableApp> Search(string? query, int limit = 40) =>
