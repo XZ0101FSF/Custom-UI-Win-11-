@@ -66,6 +66,7 @@
                                 <CheckBox x:Name="RunningAppsCheck" Content="Running apps in dock"/>
                                 <CheckBox x:Name="MediaIslandCheck" Content="Media island"/>
                                 <CheckBox x:Name="AutoHideDockCheck" Content="Auto-hide dock"/>
+                                <CheckBox x:Name="AutoHideTopBarCheck" Content="Auto-hide top bar"/>
                                 <CheckBox x:Name="DockMagnificationCheck" Content="Dock magnification"/>
                                 <CheckBox x:Name="TrayIconCheck" Content="System tray icon"/>
                                 <CheckBox x:Name="LaunchAtStartupCheck" Content="Launch at sign-in"/>
