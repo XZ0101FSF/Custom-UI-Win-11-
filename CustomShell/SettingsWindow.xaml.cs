@@ -189,5 +189,24 @@ public partial class SettingsWindow : Window
         }
     }
 
+    private void Reset_Click(object sender, RoutedEventArgs e)
+    {
+        var defaults = new ShellSettings();
+        try
+        {
+            if (ShellSettingsService.Current.LaunchAtStartup)
+                StartupRegistrationService.SetEnabled(false);
+
+            ShellSettingsService.Save(defaults);
+            LoadValues();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Could not reset preferences.\\n\\n{ex.Message}",
+                "Custom Shell", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LoadValues();
+        }
+    }
+
     private void Close_Click(object sender, RoutedEventArgs e) => Hide();
 }
