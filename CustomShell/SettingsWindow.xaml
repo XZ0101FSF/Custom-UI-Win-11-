@@ -163,7 +163,11 @@
                 </StackPanel>
             </ScrollViewer>
             <Grid Grid.Row="2" Margin="3,13,3,0">
-                <TextBlock Text="AUTO-SAVED  ·  NO RESTART REQUIRED" FontSize="9" FontWeight="Bold" Foreground="#7892B3" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Reset defaults" Click="Reset_Click" Height="30" Padding="10,0" Margin="0,0,10,0"
+                            Background="#29384B" Foreground="#DCE6F4" BorderBrush="#40516A" BorderThickness="1" FontSize="10"/>
+                    <TextBlock Text="AUTO-SAVED  ·  NO RESTART REQUIRED" FontSize="9" FontWeight="Bold" Foreground="#7892B3" VerticalAlignment="Center"/>
+                </StackPanel>
                 <Button Content="Done" Click="Close_Click" Width="82" Height="32" HorizontalAlignment="Right"
                         Background="#DCEBFF" Foreground="#1C2635" BorderThickness="0" FontWeight="SemiBold"/>
             </Grid>
