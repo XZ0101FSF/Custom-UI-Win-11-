@@ -144,7 +144,13 @@ public partial class MainWindow : Window
 
     private void SettingsChanged(object? sender, EventArgs e)
     {
-        RefreshPinnedApps();
+        var savedPins = ShellSettingsService.Current.PinnedApps;
+        var pinsChanged = _pinnedApps.Count != savedPins.Count ||
+            !_pinnedApps.Select(app => app.Target).SequenceEqual(
+                savedPins.Select(app => app.Target), StringComparer.OrdinalIgnoreCase);
+        if (pinsChanged)
+            RefreshPinnedApps();
+
         UpdateTrayIcon();
         UpdateWindowPolling();
         UpdateAutoHideDock();
