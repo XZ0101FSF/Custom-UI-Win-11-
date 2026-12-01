@@ -1,5 +1,3 @@
-using CustomShell.Models;
-
 namespace CustomShell.Models;
 
 public enum DockAlignmentOption
@@ -43,4 +41,33 @@ public sealed class ShellSettings
     public double TopBarOpacity { get; set; } = 1.0;
     public DockAlignmentOption DockAlignment { get; set; } = DockAlignmentOption.Center;
     public List<PinnedAppInfo> PinnedApps { get; set; } = PinnedAppInfo.CreateDefaults();
+
+    /// <summary>Repairs invalid or out-of-range values before settings reach WPF controls.</summary>
+    public ShellSettings Normalize()
+    {
+        static double ClampFinite(double value, double fallback, double min, double max) =>
+            double.IsFinite(value) ? Math.Clamp(value, min, max) : fallback;
+
+        DockIconSize = ClampFinite(DockIconSize, 36, 24, 52);
+        DockCornerRadius = ClampFinite(DockCornerRadius, 26, 10, 36);
+        DockMagnificationScale = ClampFinite(DockMagnificationScale, 1.18, 1.05, 1.5);
+        DockItemSpacing = ClampFinite(DockItemSpacing, 5, 0, 12);
+        DockScale = ClampFinite(DockScale, 1, 0.8, 1.3);
+        TopBarScale = ClampFinite(TopBarScale, 1, 0.8, 1.25);
+        FontScale = ClampFinite(FontScale, 1, 0.8, 1.4);
+        DockOpacity = ClampFinite(DockOpacity, 1, 0.55, 1);
+        TopBarOpacity = ClampFinite(TopBarOpacity, 1, 0.55, 1);
+
+        if (!Enum.IsDefined(typeof(DockAlignmentOption), DockAlignment))
+            DockAlignment = DockAlignmentOption.Center;
+
+        if (string.IsNullOrWhiteSpace(AccentColor) ||
+            !System.Text.RegularExpressions.Regex.IsMatch(AccentColor, "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$"))
+            AccentColor = "#9CCBFF";
+
+        PinnedApps = PinnedApps?.Where(app => app is not null).ToList()
+            ?? PinnedAppInfo.CreateDefaults();
+
+        return this;
+    }
 }
