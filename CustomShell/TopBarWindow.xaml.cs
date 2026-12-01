@@ -45,9 +45,9 @@ public partial class TopBarWindow : Window
         WindowAnimationService.PopIn(this, 0.99, 220);
         ShellDiagnostics.Write("TopBar: entrance animation configured");
         var workArea = SystemParameters.WorkArea;
-        Left = workArea.Left;
-        Top = workArea.Top;
-        Width = workArea.Width;
+        Width = Math.Min(1180, Math.Max(760, workArea.Width - 40));
+        Left = workArea.Left + (workArea.Width - Width) / 2;
+        Top = workArea.Top + 10;
         ShellDiagnostics.Write("TopBar: positioned on work area");
         UpdateClock();
         ShellDiagnostics.Write("TopBar: clock updated");
