@@ -30,6 +30,7 @@ public partial class SettingsWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        AcrylicBackdropService.Apply(this);
         var area = SystemParameters.WorkArea;
         Height = Math.Min(Height, Math.Max(500, area.Height - 24));
         Width = Math.Min(Width, Math.Max(470, area.Width - 24));
