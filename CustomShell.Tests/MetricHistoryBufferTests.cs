@@ -55,6 +55,21 @@ public sealed class MetricHistoryBufferTests
         Assert.Equal(19.2, points[0].Y, 5);
     }
 
+
+    [Fact]
+    public void DefaultHistoryRetainsFifteenMinutesAtThreeSecondSampling()
+    {
+        var history = new MetricHistoryBuffer();
+
+        Assert.Equal(300, history.Capacity);
+        for (var sample = 0; sample < 310; sample++)
+            history.Add(sample % 101);
+
+        Assert.Equal(300, history.Count);
+        Assert.Equal(0, history.CreatePoints()[0].X);
+        Assert.Equal(100, history.CreatePoints()[^1].X);
+    }
+
     [Fact]
     public void OneSampleProducesAVisibleHorizontalLine()
     {
