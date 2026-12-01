@@ -15,7 +15,7 @@ A native, productivity-focused Windows desktop shell inspired by Seelen UI and s
 - **Control Center:** Windows settings entry points, exact monitor-work-area tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and quick settings.
 - **Mission Control:** overview of visible application windows with one-click activation.
 - **System Monitor:** live CPU, memory, disk, network, and battery data with 60-second CPU/RAM sparklines; refreshes only while open.
-- **Preferences:** locally saved options for animations, running-app indicators, system status, left/center/right dock alignment, and optional dock auto-hide (off by default).
+- **Preferences:** live, auto-saved controls for interface animations, top-bar and dock visibility, independent top-bar/dock auto-hide, dock magnification, icon sizing, spacing, corner radius, opacity, scale, font scale, accent color, left/center/right dock alignment, optional sign-in startup, and a notification-area menu. Auto-hide, startup, and tray options are off by default.
 - **Motion:** short, event-driven entrance animations; no continuous decorative animation loop.
 
 Some actions open the corresponding native Windows experience. These controls do not bypass Windows permission prompts or attempt unsupported system-level toggles.
@@ -57,7 +57,7 @@ The Windows GitHub Actions workflow publishes a self-contained Windows x64 porta
 
 Preferences are saved under the Local Application Data folder in CustomShell/settings.json.
 
-The app does not auto-start with Windows or hide/replace the native Windows taskbar. The custom dock can optionally auto-hide behind a thin reveal strip just above the taskbar; this is OFF by default. Pin ordering, dock alignment, and this preference are saved locally.
+The app does not auto-start with Windows or hide/replace the native Windows taskbar. The dock can optionally auto-hide behind a thin reveal strip just above the taskbar, and the top bar has a separate auto-hide setting; both are OFF by default. Pin ordering, appearance, visibility, and auto-hide preferences are saved locally.
 
 ## Install and uninstall
 
