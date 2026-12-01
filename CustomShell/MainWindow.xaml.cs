@@ -86,6 +86,7 @@ public partial class MainWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        AcrylicBackdropService.Apply(this);
         ShellDiagnostics.Write("MainWindow: Loaded event entered");
         WindowAnimationService.PopIn(this, 0.98, 220);
         ShellDiagnostics.Write("MainWindow: entrance animation configured");
