@@ -25,7 +25,7 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Mission Control-style list of visible windows, plus native Task View shortcut.
 - System Monitor with live CPU, memory, disk, network, and battery readings, plus bounded 15-minute CPU/RAM history charts (sampled every 3 seconds while the panel is open).
 - Live auto-saved preferences for animations, independent top-bar/dock auto-hide, visibility, magnification, sizing, spacing, opacity, scale, accent color, startup, and tray controls; settings are normalized against safe bounds before persistence or UI use.
-- Lazy creation of the launcher and panels; Start Menu discovery waits until the launcher is first opened.
+- Lazy creation of the launcher and panels; the launcher surface appears immediately while the first Start Menu and packaged-app catalog scan runs asynchronously.
 - Native WinEvent hooks for running-window changes, with a slow reconciliation scan and polling fallback.
 - Per-user installer/uninstaller scripts that preserve settings by default and do not enable auto-start.
 - Safe quit action; normal Explorer and Windows taskbar remain enabled.
