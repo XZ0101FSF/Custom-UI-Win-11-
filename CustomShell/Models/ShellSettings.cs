@@ -15,6 +15,7 @@ public sealed class ShellSettings
     public bool ShowRunningApps { get; set; } = true;
     public bool ShowSystemStatus { get; set; } = true;
     public bool AutoHideDock { get; set; }
+    public bool AutoHideTopBar { get; set; }
     public bool ShowMediaIsland { get; set; } = true;
     public bool ShowClock { get; set; } = true;
     public bool ShowDate { get; set; } = true;
