@@ -23,7 +23,7 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Calendar and clock flyout.
 - Control Center with Windows settings entry points, exact monitor-work-area tiling/snap actions, virtual desktop shortcuts, clipboard history, widgets, notifications, and Quick Settings.
 - Mission Control-style list of visible windows, plus native Task View shortcut.
-- System Monitor with live CPU, memory, disk, network, and battery readings, plus bounded 60-second CPU/RAM history charts.
+- System Monitor with live CPU, memory, disk, network, and battery readings, plus bounded 15-minute CPU/RAM history charts (sampled every 3 seconds while the panel is open).
 - Live auto-saved preferences for animations, independent top-bar/dock auto-hide, visibility, magnification, sizing, spacing, opacity, scale, accent color, startup, and tray controls; settings are normalized against safe bounds before persistence or UI use.
 - Lazy creation of the launcher and panels; Start Menu discovery waits until the launcher is first opened.
 - Native WinEvent hooks for running-window changes, with a slow reconciliation scan and polling fallback.
@@ -35,7 +35,7 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Richer packaged-app discovery beyond Start Menu shortcuts and full app icon polish.
 - Custom workspace enumeration and per-app workspace rules.
 - Native notification aggregation, custom quick-setting toggles, and richer widget cards.
-- Longer-term CPU/network/disk history and battery trends (the System Monitor currently provides 60-second CPU/RAM sparklines).
+- Longer-term network/disk history and battery trends; CPU/RAM now retain up to 15 minutes of in-memory samples while the System Monitor is open.
 - Broader theme presets, density controls, and more positioning options.
 - Full multi-monitor support, mixed-DPI placement, and display-change recovery (window tiling uses the nearest monitor's work area).
 - Reversible AppBar integration and safe taskbar takeover.
