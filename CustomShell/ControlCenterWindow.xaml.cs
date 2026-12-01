@@ -31,6 +31,7 @@ public partial class ControlCenterWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        AcrylicBackdropService.Apply(this);
         var workArea = SystemParameters.WorkArea;
         Left = workArea.Right - Width - 12;
         Top = workArea.Top + 54;
