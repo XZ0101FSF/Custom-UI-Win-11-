@@ -73,7 +73,7 @@ public partial class LauncherWindow : Window
             if (app.Icon is not null)
                 continue;
 
-            var icon = await Task.Run(() => ShellIconService.GetIcon(app.ShortcutPath));
+            var icon = await Task.Run(() => ShellIconService.GetIcon(string.IsNullOrWhiteSpace(app.IconPath) ? app.ShortcutPath : app.IconPath));
             if (icon is not null)
                 app.Icon = icon;
         }
@@ -128,6 +128,7 @@ public partial class LauncherWindow : Window
             Process.Start(new ProcessStartInfo
             {
                 FileName = app.ShortcutPath,
+                Arguments = app.LaunchArguments,
                 UseShellExecute = true
             });
             Hide();
