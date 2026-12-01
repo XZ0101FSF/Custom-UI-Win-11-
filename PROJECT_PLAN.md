@@ -17,7 +17,7 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Floating translucent dock with pinned shortcuts, drag-and-drop reordering, context-menu move controls, and unpin.
 - Hover live-window previews using the Windows DWM thumbnail API; click a preview to activate its source window.
 - Live visible-window enumeration, native icon loading, activation, minimize, and normal WM_CLOSE requests.
-- Cached Start Menu launcher with fuzzy search, keyboard selection, and Ctrl+Alt+Space.
+- Cached Start Menu and Windows packaged-app launcher (`Get-StartApps`) with fuzzy search, keyboard selection, pinning, and Ctrl+Alt+Space; packaged-app discovery has a bounded 3.5-second timeout and falls back to classic shortcuts.
 - Top bar with clock, date, memory load, battery status, media button, preferences, and navigation.
 - Top-bar media island with event-driven title/artist and playback state; quick play/pause plus full popup using the shared Windows global media-session manager.
 - Calendar and clock flyout.
@@ -32,7 +32,7 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 - Automated Windows CI for tests, Release build, and win-x64 publishing.
 
 ### Still incomplete
-- Richer packaged-app discovery beyond Start Menu shortcuts and full app icon polish.
+- Richer packaged-app icon extraction and discovery fallback for systems where the Windows `Get-StartApps` command is unavailable.
 - Custom workspace enumeration and per-app workspace rules.
 - Native notification aggregation, custom quick-setting toggles, and richer widget cards.
 - Longer-term network/disk history and battery trends; CPU/RAM now retain up to 15 minutes of in-memory samples while the System Monitor is open.
@@ -45,7 +45,7 @@ Build a lightweight, native Windows desktop shell inspired by Seelen UI's produc
 ## Roadmap
 
 ### Phase 1 — Core shell
-Current dock, launcher, top bar, live previews, pin management, window actions, saved dock alignment, optional dock auto-hide, and per-user install/uninstall scripts are implemented. Next: improve packaged-app discovery, display-change recovery, and shell lifecycle reliability.
+Current dock, launcher, top bar, live previews, pin management, window actions, saved dock alignment, optional dock auto-hide, and per-user install/uninstall scripts are implemented. Next: improve packaged-app icon extraction, display-change recovery, and shell lifecycle reliability.
 
 ### Phase 2 — Productivity
 Improve fuzzy application/action search, keyboard shortcut customization, clipboard workflows, and searchable settings/actions.
