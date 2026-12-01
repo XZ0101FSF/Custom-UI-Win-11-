@@ -6,8 +6,8 @@
         AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True"
         Loaded="Window_Loaded" IsVisibleChanged="Window_IsVisibleChanged" Closed="Window_Closed">
-    <Border CornerRadius="23" Background="#F01B202B" BorderBrush="#48FFFFFF" BorderThickness="1" Padding="19">
-        <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="7" Opacity="0.4" Color="#000000"/></Border.Effect>
+    <Border CornerRadius="23" Background="#D0101926" BorderBrush="#75FFFFFF" BorderThickness="1" Padding="19">
+        <Border.Effect><DropShadowEffect BlurRadius="38" ShadowDepth="9" Opacity="0.5" Color="#000000"/></Border.Effect>
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -20,7 +20,7 @@
                     <TextBlock Text="System Monitor" FontSize="22" FontWeight="SemiBold" Foreground="#F4F7FC" Margin="0,3,0,0"/>
                 </StackPanel>
                 <Button Content="×" Click="Close_Click" DockPanel.Dock="Right" Width="29" Height="27"
-                        Background="#293443" Foreground="#EAF0F8" BorderThickness="0" FontSize="16"/>
+                        Background="#29384B" Foreground="#EAF0F8" BorderThickness="0" FontSize="16"/>
             </DockPanel>
 
             <Grid Grid.Row="1">
@@ -33,7 +33,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border Grid.Row="0" Grid.Column="0" Background="#273240" CornerRadius="13" Margin="4" Padding="13">
+                <Border Grid.Row="0" Grid.Column="0" Background="#1B2A3D" CornerRadius="13" Margin="4" Padding="13">
                     <StackPanel>
                         <TextBlock Text="CPU" FontSize="9" FontWeight="Bold" Foreground="#92A2B7"/>
                         <TextBlock x:Name="CpuValue" Text="Sampling..." FontSize="22" FontWeight="SemiBold" Foreground="#F2F6FC" Margin="0,5,0,0"/>
