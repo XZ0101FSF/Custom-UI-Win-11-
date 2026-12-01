@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.IO;
 using System.Security;
+using System.Diagnostics;
+using System.Text;
 using CustomShell.Models;
 
 namespace CustomShell.Services;
@@ -95,11 +97,76 @@ public sealed class AppCatalogService
             }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+        foreach (var packagedApp in LoadPackagedApps(cancellationToken))
+            found.TryAdd($"packaged:{packagedApp.LaunchArguments}", packagedApp);
+
         var result = found.Values
             .OrderBy(app => app.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
         lock (_sync)
             _apps = result;
+    }
+
+    private static IReadOnlyList<LaunchableApp> LoadPackagedApps(CancellationToken cancellationToken)
+    {
+        if (!OperatingSystem.IsWindows())
+            return Array.Empty<LaunchableApp>();
+
+        using var process = new Process
+        {
+            StartInfo = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = "-NoLogo -NoProfile -NonInteractive -Command \"Get-StartApps | Select-Object Name, AppID | ConvertTo-Json -Compress\"",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8
+            }
+        };
+
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!process.Start())
+                return Array.Empty<LaunchableApp>();
+
+            using var registration = cancellationToken.Register(() =>
+            {
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+                catch (InvalidOperationException) { }
+                catch (System.ComponentModel.Win32Exception) { }
+            });
+
+            var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
+            if (!process.WaitForExit(3500))
+            {
+                try { process.Kill(entireProcessTree: true); }
+                catch (InvalidOperationException) { }
+                return Array.Empty<LaunchableApp>();
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            if (process.ExitCode != 0)
+                return Array.Empty<LaunchableApp>();
+
+            var output = outputTask.GetAwaiter().GetResult();
+            return PackagedAppCatalogReader.Parse(output);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or
+                                   System.ComponentModel.Win32Exception or
+                                   IOException or
+                                   System.Text.Json.JsonException)
+        {
+            // Packaged-app discovery is optional; classic Start Menu shortcuts remain available.
+            return Array.Empty<LaunchableApp>();
+        }
     }
 }
