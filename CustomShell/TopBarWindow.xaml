@@ -6,9 +6,9 @@
         AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True"
         Loaded="Window_Loaded" Closed="Window_Closed">
-    <Border x:Name="TopBarSurface" CornerRadius="0,0,17,17" Background="#E8171C27"
-            BorderBrush="#35FFFFFF" BorderThickness="0,0,0,1"
-            Padding="18,5">
+    <Border x:Name="TopBarSurface" CornerRadius="22" Background="#B91B2432"
+            BorderBrush="#66FFFFFF" BorderThickness="0,0,0,1"
+            Padding="18,6">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="285"/>
