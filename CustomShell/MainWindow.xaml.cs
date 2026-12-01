@@ -148,6 +148,7 @@ public partial class MainWindow : Window
         UpdateWindowPolling();
         UpdateAutoHideDock();
         ApplyDockAppearance();
+        ResizeDock();
     }
 
 
