@@ -452,7 +452,8 @@ public partial class MainWindow : Window
     {
         var current = ShellSettingsService.Current;
         if (current.PinnedApps.Any(pin =>
-                string.Equals(pin.Target, app.ShortcutPath, StringComparison.OrdinalIgnoreCase)))
+                string.Equals(pin.Target, app.ShortcutPath, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(pin.Arguments, app.LaunchArguments, StringComparison.OrdinalIgnoreCase)))
             return;
 
         if (current.PinnedApps.Count >= MaxPinnedApps)
