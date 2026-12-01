@@ -1,5 +1,5 @@
-using MessageBox = System.Windows.MessageBox;
 using System.Windows;
+using System.Windows.Controls;
 using CustomShell.Models;
 using CustomShell.Services;
 
@@ -7,12 +7,15 @@ namespace CustomShell;
 
 public partial class SettingsWindow : Window
 {
+    private bool _loading;
+
     public SettingsWindow()
     {
         InitializeComponent();
         DockAlignmentCombo.ItemsSource = Enum.GetValues<DockAlignmentOption>();
         AccentColorCombo.ItemsSource = new[] { "#9CCBFF", "#7DE2D1", "#C4A7FF", "#FFB86B", "#FF8FA3", "#F4F7FC" };
         LoadValues();
+        HookLiveUpdates();
     }
 
     public void Present()
@@ -27,50 +30,96 @@ public partial class SettingsWindow : Window
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         var area = SystemParameters.WorkArea;
-        Height = Math.Min(Height, Math.Max(420, area.Height - 24));
+        Height = Math.Min(Height, Math.Max(500, area.Height - 24));
+        Width = Math.Min(Width, Math.Max(470, area.Width - 24));
         Left = area.Right - Width - 12;
         Top = Math.Min(area.Top + 54, Math.Max(area.Top, area.Bottom - Height));
     }
 
     private void LoadValues()
     {
-        var s = ShellSettingsService.Current;
-        AnimationsCheck.IsChecked = s.AnimationsEnabled;
-        RunningAppsCheck.IsChecked = s.ShowRunningApps;
-        SystemStatusCheck.IsChecked = s.ShowSystemStatus;
-        MediaIslandCheck.IsChecked = s.ShowMediaIsland;
-        ClockCheck.IsChecked = s.ShowClock;
-        DateCheck.IsChecked = s.ShowDate;
-        CpuCheck.IsChecked = s.ShowCpu;
-        MemoryCheck.IsChecked = s.ShowMemory;
-        BatteryCheck.IsChecked = s.ShowBattery;
-        DockLabelsCheck.IsChecked = s.ShowDockLabels;
-        RunningLabelsCheck.IsChecked = s.ShowRunningLabels;
-        BrandingCheck.IsChecked = s.ShowBranding;
-        SearchCheck.IsChecked = s.ShowSearch;
-        NotificationsCheck.IsChecked = s.ShowNotificationsButton;
-        ControlCenterCheck.IsChecked = s.ShowControlCenterButton;
-        AutoHideDockCheck.IsChecked = s.AutoHideDock;
-        LaunchAtStartupCheck.IsChecked = s.LaunchAtStartup;
-        TrayIconCheck.IsChecked = s.ShowTrayIcon;
-        DockMagnificationCheck.IsChecked = s.ShowDockMagnification;
-        DockIconSizeSlider.Value = s.DockIconSize;
-        DockCornerRadiusSlider.Value = s.DockCornerRadius;
-        DockMagnificationSlider.Value = s.DockMagnificationScale;
-        DockSpacingSlider.Value = s.DockItemSpacing;
-        AccentColorCombo.SelectedItem = s.AccentColor;
-        DockAlignmentCombo.SelectedItem = s.DockAlignment;
-        DockScaleSlider.Value = s.DockScale;
-        TopBarScaleSlider.Value = s.TopBarScale;
-        FontScaleSlider.Value = s.FontScale;
-        DockOpacitySlider.Value = s.DockOpacity;
-        TopBarOpacitySlider.Value = s.TopBarOpacity;
+        _loading = true;
+        try
+        {
+            var s = ShellSettingsService.Current;
+            AnimationsCheck.IsChecked = s.AnimationsEnabled;
+            RunningAppsCheck.IsChecked = s.ShowRunningApps;
+            SystemStatusCheck.IsChecked = s.ShowSystemStatus;
+            MediaIslandCheck.IsChecked = s.ShowMediaIsland;
+            ClockCheck.IsChecked = s.ShowClock;
+            DateCheck.IsChecked = s.ShowDate;
+            CpuCheck.IsChecked = s.ShowCpu;
+            MemoryCheck.IsChecked = s.ShowMemory;
+            BatteryCheck.IsChecked = s.ShowBattery;
+            DockLabelsCheck.IsChecked = s.ShowDockLabels;
+            RunningLabelsCheck.IsChecked = s.ShowRunningLabels;
+            BrandingCheck.IsChecked = s.ShowBranding;
+            SearchCheck.IsChecked = s.ShowSearch;
+            NotificationsCheck.IsChecked = s.ShowNotificationsButton;
+            ControlCenterCheck.IsChecked = s.ShowControlCenterButton;
+            AutoHideDockCheck.IsChecked = s.AutoHideDock;
+            LaunchAtStartupCheck.IsChecked = s.LaunchAtStartup;
+            TrayIconCheck.IsChecked = s.ShowTrayIcon;
+            DockMagnificationCheck.IsChecked = s.ShowDockMagnification;
+            DockIconSizeSlider.Value = s.DockIconSize;
+            DockCornerRadiusSlider.Value = s.DockCornerRadius;
+            DockMagnificationSlider.Value = s.DockMagnificationScale;
+            DockSpacingSlider.Value = s.DockItemSpacing;
+            AccentColorCombo.SelectedItem = s.AccentColor;
+            DockAlignmentCombo.SelectedItem = s.DockAlignment;
+            DockScaleSlider.Value = s.DockScale;
+            TopBarScaleSlider.Value = s.TopBarScale;
+            FontScaleSlider.Value = s.FontScale;
+            DockOpacitySlider.Value = s.DockOpacity;
+            TopBarOpacitySlider.Value = s.TopBarOpacity;
+            UpdateValueLabels();
+        }
+        finally { _loading = false; }
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e) => Hide();
-
-    private void Save_Click(object sender, RoutedEventArgs e)
+    private void HookLiveUpdates()
     {
+        foreach (var check in new[] { AnimationsCheck, RunningAppsCheck, SystemStatusCheck, MediaIslandCheck,
+            ClockCheck, DateCheck, CpuCheck, MemoryCheck, BatteryCheck, DockLabelsCheck, RunningLabelsCheck,
+            BrandingCheck, SearchCheck, NotificationsCheck, ControlCenterCheck, AutoHideDockCheck,
+            LaunchAtStartupCheck, TrayIconCheck, DockMagnificationCheck })
+        {
+            check.Checked += SettingChanged;
+            check.Unchecked += SettingChanged;
+        }
+
+        foreach (var slider in new[] { DockIconSizeSlider, DockCornerRadiusSlider, DockMagnificationSlider,
+            DockSpacingSlider, DockScaleSlider, TopBarScaleSlider, FontScaleSlider, DockOpacitySlider, TopBarOpacitySlider })
+            slider.ValueChanged += SliderChanged;
+
+        DockAlignmentCombo.SelectionChanged += SettingChanged;
+        AccentColorCombo.SelectionChanged += SettingChanged;
+    }
+
+    private void SettingChanged(object sender, RoutedEventArgs e) => ApplyChanges();
+    private void SliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        UpdateValueLabels();
+        ApplyChanges();
+    }
+
+    private void UpdateValueLabels()
+    {
+        IconSizeValue.Text = Math.Round(DockIconSizeSlider.Value).ToString();
+        CornerValue.Text = Math.Round(DockCornerRadiusSlider.Value).ToString();
+        MagnificationValue.Text = $"{DockMagnificationSlider.Value:0.00}×";
+        SpacingValue.Text = Math.Round(DockSpacingSlider.Value).ToString();
+        DockScaleValue.Text = $"{DockScaleSlider.Value:P0}";
+        TopScaleValue.Text = $"{TopBarScaleSlider.Value:P0}";
+        FontScaleValue.Text = $"{FontScaleSlider.Value:P0}";
+        DockOpacityValue.Text = $"{DockOpacitySlider.Value:P0}";
+        TopOpacityValue.Text = $"{TopBarOpacitySlider.Value:P0}";
+    }
+
+    private void ApplyChanges()
+    {
+        if (_loading || !IsLoaded) return;
+
         var current = ShellSettingsService.Current;
         var settings = new ShellSettings
         {
@@ -109,14 +158,17 @@ public partial class SettingsWindow : Window
 
         try
         {
-            StartupRegistrationService.SetEnabled(settings.LaunchAtStartup);
+            if (settings.LaunchAtStartup != current.LaunchAtStartup)
+                StartupRegistrationService.SetEnabled(settings.LaunchAtStartup);
             ShellSettingsService.Save(settings);
-            Hide();
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"Settings could not be saved.\n\n{ex.Message}",
+            MessageBox.Show(this, $"Could not apply this setting.\n\n{ex.Message}",
                 "Custom Shell", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LoadValues();
         }
     }
+
+    private void Close_Click(object sender, RoutedEventArgs e) => Hide();
 }
