@@ -41,6 +41,7 @@ public partial class TopBarWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        AcrylicBackdropService.Apply(this);
         ShellDiagnostics.Write("TopBar: Loaded event entered");
         WindowAnimationService.PopIn(this, 0.99, 220);
         ShellDiagnostics.Write("TopBar: entrance animation configured");
