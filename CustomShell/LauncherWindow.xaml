@@ -6,9 +6,9 @@
         AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True"
         KeyDown="Window_KeyDown" Loaded="Window_Loaded">
-    <Border CornerRadius="22" Background="#F0181D28" BorderBrush="#45FFFFFF" BorderThickness="1" Padding="18">
+    <Border CornerRadius="22" Background="#D0101926" BorderBrush="#75FFFFFF" BorderThickness="1" Padding="18">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="30" ShadowDepth="8" Opacity="0.42" Color="#000000"/>
+            <DropShadowEffect BlurRadius="40" ShadowDepth="10" Opacity="0.52" Color="#000000"/>
         </Border.Effect>
         <Grid>
             <Grid.RowDefinitions>
@@ -18,7 +18,7 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <TextBlock Text="QUICK LAUNCH" Foreground="#8792A5" FontSize="10" FontWeight="SemiBold"/>
-            <Border Grid.Row="1" Margin="0,12,0,12" CornerRadius="13" Background="#252C39" BorderBrush="#354153" BorderThickness="1" Padding="14,10">
+            <Border Grid.Row="1" Margin="0,12,0,12" CornerRadius="15" Background="#172333" BorderBrush="#52647C" BorderThickness="1" Padding="14,10">
                 <DockPanel>
                     <TextBlock Text="⌕" FontSize="25" Foreground="#AEB9CA" VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" Foreground="#F6F8FC"
@@ -44,7 +44,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="ItemSurface" Property="Background" Value="#2BFFFFFF"/>
+                                            <Setter TargetName="ItemSurface" Property="Background" Value="#34465F"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
                                             <Setter TargetName="ItemSurface" Property="Background" Value="#3D83B7FF"/>
