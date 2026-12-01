@@ -60,6 +60,7 @@ public partial class SettingsWindow : Window
             NotificationsCheck.IsChecked = s.ShowNotificationsButton;
             ControlCenterCheck.IsChecked = s.ShowControlCenterButton;
             AutoHideDockCheck.IsChecked = s.AutoHideDock;
+            AutoHideTopBarCheck.IsChecked = s.AutoHideTopBar;
             LaunchAtStartupCheck.IsChecked = s.LaunchAtStartup;
             TrayIconCheck.IsChecked = s.ShowTrayIcon;
             DockMagnificationCheck.IsChecked = s.ShowDockMagnification;
@@ -84,7 +85,7 @@ public partial class SettingsWindow : Window
         foreach (var check in new[] { AnimationsCheck, RunningAppsCheck, SystemStatusCheck, MediaIslandCheck,
             ClockCheck, DateCheck, CpuCheck, MemoryCheck, BatteryCheck, DockLabelsCheck, RunningLabelsCheck,
             BrandingCheck, SearchCheck, NotificationsCheck, ControlCenterCheck, AutoHideDockCheck,
-            LaunchAtStartupCheck, TrayIconCheck, DockMagnificationCheck })
+            LaunchAtStartupCheck, TrayIconCheck, DockMagnificationCheck, AutoHideTopBarCheck })
         {
             check.Checked += SettingChanged;
             check.Unchecked += SettingChanged;
@@ -141,6 +142,7 @@ public partial class SettingsWindow : Window
             ShowNotificationsButton = NotificationsCheck.IsChecked == true,
             ShowControlCenterButton = ControlCenterCheck.IsChecked == true,
             AutoHideDock = AutoHideDockCheck.IsChecked == true,
+            AutoHideTopBar = AutoHideTopBarCheck.IsChecked == true,
             LaunchAtStartup = LaunchAtStartupCheck.IsChecked == true,
             ShowTrayIcon = TrayIconCheck.IsChecked == true,
             ShowDockMagnification = DockMagnificationCheck.IsChecked == true,
