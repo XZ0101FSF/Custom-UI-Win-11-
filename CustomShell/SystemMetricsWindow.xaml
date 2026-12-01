@@ -37,7 +37,7 @@
                     <StackPanel>
                         <TextBlock Text="CPU" FontSize="9" FontWeight="Bold" Foreground="#92A2B7"/>
                         <TextBlock x:Name="CpuValue" Text="Sampling..." FontSize="22" FontWeight="SemiBold" Foreground="#F2F6FC" Margin="0,5,0,0"/>
-                        <TextBlock Text="CPU load · last 60 seconds" FontSize="9" Foreground="#8593A6"/>
+                        <TextBlock Text="CPU load · last 15 minutes" FontSize="9" Foreground="#8593A6"/>
                         <Viewbox Height="26" Margin="0,5,0,0" Stretch="Fill">
                             <Canvas Width="100" Height="24">
                                 <Polyline x:Name="CpuGraph" Points="0,24 100,24" Stroke="#70C8FF"
@@ -50,7 +50,7 @@
                     <StackPanel>
                         <TextBlock Text="MEMORY" FontSize="9" FontWeight="Bold" Foreground="#92A2B7"/>
                         <TextBlock x:Name="MemoryValue" Text="--" FontSize="22" FontWeight="SemiBold" Foreground="#F2F6FC" Margin="0,5,0,0"/>
-                        <TextBlock Text="Memory load · last 60 seconds" FontSize="9" Foreground="#8593A6"/>
+                        <TextBlock Text="Memory load · last 15 minutes" FontSize="9" Foreground="#8593A6"/>
                         <Viewbox Height="26" Margin="0,5,0,0" Stretch="Fill">
                             <Canvas Width="100" Height="24">
                                 <Polyline x:Name="MemoryGraph" Points="0,24 100,24" Stroke="#8DD8A9"
@@ -82,7 +82,7 @@
                 </Border>
             </Grid>
 
-            <TextBlock Grid.Row="2" Text="Metrics refresh only while this panel is open."
+            <TextBlock Grid.Row="2" Text="Metrics refresh every 3 seconds while open · 15-minute CPU and memory history."
                        FontSize="9" Foreground="#78869A" Margin="4,12,4,0"/>
         </Grid>
     </Border>
