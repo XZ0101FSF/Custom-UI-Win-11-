@@ -123,7 +123,7 @@ public sealed class AppCatalogService
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
-                RedirectStandardError = true,
+                RedirectStandardError = false,
                 StandardOutputEncoding = Encoding.UTF8
             }
         };
