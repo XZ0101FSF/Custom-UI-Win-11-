@@ -38,9 +38,9 @@
             </Setter>
         </Style>
     </Window.Resources>
-    <Border x:Name="DockSurface" Padding="12,8" CornerRadius="26" Background="#E11B202B"
-            BorderBrush="#45FFFFFF" BorderThickness="1">
-        <Border.Effect><DropShadowEffect BlurRadius="26" ShadowDepth="5" Opacity="0.4" Color="#000000"/></Border.Effect>
+    <Border x:Name="DockSurface" Padding="14,9" CornerRadius="28" Background="#B91B2432"
+            BorderBrush="#66FFFFFF" BorderThickness="1">
+        <Border.Effect><DropShadowEffect BlurRadius="34" ShadowDepth="7" Opacity="0.48" Color="#000000"/></Border.Effect>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
             <Button Style="{StaticResource DockButton}" Click="OpenLauncher" ToolTip="Application launcher (Ctrl+Alt+Space)">
                 <StackPanel>
