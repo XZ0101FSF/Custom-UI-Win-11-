@@ -4,7 +4,7 @@ This checklist is mandatory before calling any build ready for daily use.
 
 ## Automated gates
 - [x] Latest branch revision passes a clean Windows x64 Release build.
-- [x] Latest branch revision passes its unit tests (54 tests; 0 failures).
+- [x] Latest branch revision passes its unit tests (56 tests; 0 failures).
 - [x] Self-contained publish and artifact upload complete.
 - [x] No compiler warnings or errors in the latest Release build.
 - [x] CI install/uninstall smoke test passes and preserves settings by default.
